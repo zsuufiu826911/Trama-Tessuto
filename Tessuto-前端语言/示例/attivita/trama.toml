@@ -1,0 +1,9 @@
+[progetto]
+nome = "attivita"
+ingresso = "app.tessuto"
+descrizione = "Gestione attivita con stato persistente nel browser"
+licenza = "didattico"
+
+[frontend]
+ingresso = "app.tessuto"
+uscita = "pubblico"

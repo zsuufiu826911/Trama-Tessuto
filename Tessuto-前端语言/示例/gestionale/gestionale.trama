@@ -1,0 +1,473 @@
+# =====================================================================
+# Gestionale full-stack — backend Trama
+#
+# Solo codice Trama: schema SQLite, autenticazione PBKDF2, sessioni,
+# autorizzazione per ruolo, CRUD dei record, statistiche, registro
+# operazioni e allegati. Il frontend è interamente in Tessuto.
+#
+# Avvio (dalla cartella del progetto):
+#   python3 ../../../avvia.py servi gestionale.trama
+# =====================================================================
+
+usa basi_dati
+usa pagine
+usa raccolte
+usa testi
+usa tempo
+usa archivi
+usa cartelle
+
+risorsa archivio = esegui apri(«gestionale.db»)
+
+# =====================================================================
+# Schema e dati iniziali
+# =====================================================================
+azione prepara_schema
+    esegui esegui(archivio; «PRAGMA foreign_keys = ON»)
+    esegui crea_tabella(archivio; «utenti»; [
+        (nome: «id»; tipo: «INTEGER»; chiave_primaria: vero; autoincremento: vero);
+        (nome: «nome_utente»; tipo: «TEXT»; non_nullo: vero; unico: vero);
+        (nome: «nome»; tipo: «TEXT»; non_nullo: vero);
+        (nome: «impronta»; tipo: «TEXT»; non_nullo: vero);
+        (nome: «ruolo»; tipo: «TEXT»; non_nullo: vero; predefinito: «operatore»);
+        (nome: «attivo»; tipo: «INTEGER»; non_nullo: vero; predefinito: 1);
+        (nome: «creato»; tipo: «TEXT»)
+    ])
+    esegui crea_tabella(archivio; «record»; [
+        (nome: «id»; tipo: «INTEGER»; chiave_primaria: vero; autoincremento: vero);
+        (nome: «titolo»; tipo: «TEXT»; non_nullo: vero);
+        (nome: «categoria»; tipo: «TEXT»; non_nullo: vero; predefinito: «generale»);
+        (nome: «importo»; tipo: «REAL»; non_nullo: vero; predefinito: 0);
+        (nome: «stato»; tipo: «TEXT»; non_nullo: vero; predefinito: «attivo»);
+        (nome: «data»; tipo: «TEXT»);
+        (nome: «note»; tipo: «TEXT»; predefinito: «»);
+        (nome: «creato_da»; tipo: «TEXT»);
+        (nome: «creato»; tipo: «TEXT»)
+    ])
+    esegui crea_tabella(archivio; «registro»; [
+        (nome: «id»; tipo: «INTEGER»; chiave_primaria: vero; autoincremento: vero);
+        (nome: «utente»; tipo: «TEXT»);
+        (nome: «operazione»; tipo: «TEXT»; non_nullo: vero);
+        (nome: «dettaglio»; tipo: «TEXT»);
+        (nome: «quando»; tipo: «TEXT»)
+    ])
+    esegui crea_tabella(archivio; «allegati»; [
+        (nome: «id»; tipo: «INTEGER»; chiave_primaria: vero; autoincremento: vero);
+        (nome: «nome_file»; tipo: «TEXT»; non_nullo: vero);
+        (nome: «nome_originale»; tipo: «TEXT»; non_nullo: vero);
+        (nome: «dimensione»; tipo: «INTEGER»; non_nullo: vero; predefinito: 0);
+        (nome: «tipo»; tipo: «TEXT»; predefinito: «application/octet-stream»);
+        (nome: «caricato_da»; tipo: «TEXT»);
+        (nome: «quando»; tipo: «TEXT»)
+    ])
+    esegui esegui(archivio; «CREATE INDEX IF NOT EXISTS idx_record_data ON record(data)»)
+    esegui esegui(archivio; «CREATE INDEX IF NOT EXISTS idx_registro_quando ON registro(quando)»)
+chiudi azione
+
+azione prepara_dati
+    se esegui conta(archivio; «utenti») = 0
+        esegui inserisci(archivio; «utenti»; (
+            nome_utente: «admin»; nome: «Amministratore»;
+            impronta: pagine.impronta_password(«admin1234»);
+            ruolo: «amministratore»; attivo: 1;
+            creato: tempo.a_testo(tempo.adesso(); «%d/%m/%Y %H:%M»)))
+        esegui inserisci(archivio; «utenti»; (
+            nome_utente: «operatore»; nome: «Operatore Sportello»;
+            impronta: pagine.impronta_password(«opera1234»);
+            ruolo: «operatore»; attivo: 1;
+            creato: tempo.a_testo(tempo.adesso(); «%d/%m/%Y %H:%M»)))
+    chiudi se
+    se esegui conta(archivio; «record») = 0
+        esegui inserisci(archivio; «record»; (titolo: «Fattura 2026/001»; categoria: «vendite»; importo: 1250,00; stato: «attivo»; data: «2026-01-12»; note: «Prima fattura dell'anno»; creato_da: «admin»; creato: «2026-01-12 09:00»))
+        esegui inserisci(archivio; «record»; (titolo: «Fattura 2026/002»; categoria: «vendite»; importo: 890,50; stato: «attivo»; data: «2026-02-03»; note: «Cliente Verdi»; creato_da: «admin»; creato: «2026-02-03 10:20»))
+        esegui inserisci(archivio; «record»; (titolo: «Canone ufficio»; categoria: «costi»; importo: 1400,00; stato: «attivo»; data: «2026-02-01»; note: «Febbraio»; creato_da: «admin»; creato: «2026-02-01 08:00»))
+        esegui inserisci(archivio; «record»; (titolo: «Consulenza tecnica»; categoria: «servizi»; importo: 2200,00; stato: «attivo»; data: «2026-03-15»; note: «Progetto Tessuto»; creato_da: «admin»; creato: «2026-03-15 11:00»))
+        esegui inserisci(archivio; «record»; (titolo: «Materiale di consumo»; categoria: «costi»; importo: 320,75; stato: «attivo»; data: «2026-03-22»; note: «Cancelleria»; creato_da: «admin»; creato: «2026-03-22 15:30»))
+        esegui inserisci(archivio; «record»; (titolo: «Fattura 2026/003»; categoria: «vendite»; importo: 3100,00; stato: «attivo»; data: «2026-04-09»; note: «Cliente Bianchi»; creato_da: «admin»; creato: «2026-04-09 12:00»))
+        esegui inserisci(archivio; «record»; (titolo: «Manutenzione server»; categoria: «servizi»; importo: 450,00; stato: «chiuso»; data: «2026-05-02»; note: «Trimestrale»; creato_da: «admin»; creato: «2026-05-02 09:40»))
+        esegui inserisci(archivio; «record»; (titolo: «Fattura 2026/004»; categoria: «vendite»; importo: 780,00; stato: «attivo»; data: «2026-06-18»; note: «Cliente Neri»; creato_da: «operatore»; creato: «2026-06-18 16:10»))
+        esegui inserisci(archivio; «record»; (titolo: «Marketing digitale»; categoria: «servizi»; importo: 1600,00; stato: «attivo»; data: «2026-07-05»; note: «Campagna estiva»; creato_da: «operatore»; creato: «2026-07-05 10:00»))
+        esegui inserisci(archivio; «record»; (titolo: «Rimborso trasferta»; categoria: «costi»; importo: 210,40; stato: «chiuso»; data: «2026-08-14»; note: «Milano»; creato_da: «operatore»; creato: «2026-08-14 18:20»))
+        esegui inserisci(archivio; «record»; (titolo: «Fattura 2026/005»; categoria: «vendite»; importo: 1980,00; stato: «attivo»; data: «2026-09-27»; note: «Cliente Rossi»; creato_da: «admin»; creato: «2026-09-27 09:15»))
+        esegui inserisci(archivio; «record»; (titolo: «Abbonamento software»; categoria: «costi»; importo: 590,00; stato: «attivo»; data: «2026-10-11»; note: «Licenze annuali»; creato_da: «admin»; creato: «2026-10-11 08:45»))
+    chiudi se
+chiudi azione
+
+esegui prepara_schema()
+esegui prepara_dati()
+
+# =====================================================================
+# Supporto: sessione, autorizzazione, registro
+# =====================================================================
+azione utente_sessione
+    fili richiesta
+    restituisci pagine.sessione_prendi(richiesta; «utente»)
+chiudi azione
+
+azione ruolo_sessione
+    fili richiesta
+    ruolo = pagine.sessione_prendi(richiesta; «ruolo»)
+    restituisci ruolo ?? «»
+chiudi azione
+
+azione stato_sessione
+    fili richiesta
+    utente = esegui utente_sessione(richiesta)
+    se utente = nullo
+        restituisci (autenticato: falso; utente: {}; ruolo: «»)
+    altrimenti
+        restituisci (autenticato: vero; utente: utente; ruolo: esegui ruolo_sessione(richiesta))
+    chiudi se
+chiudi azione
+
+azione nome_sessione
+    fili richiesta
+    utente = esegui utente_sessione(richiesta)
+    se utente = nullo
+        restituisci «»
+    altrimenti
+        restituisci utente.nome_utente
+    chiudi se
+chiudi azione
+
+azione è_amministratore
+    fili richiesta
+    restituisci esegui ruolo_sessione(richiesta) = «amministratore»
+chiudi azione
+
+azione annota
+    fili utente ; operazione ; dettaglio
+    esegui inserisci(archivio; «registro»; (
+        utente: utente; operazione: operazione; dettaglio: dettaglio;
+        quando: tempo.a_testo(tempo.adesso(); «%d/%m/%Y %H:%M»)))
+chiudi azione
+
+# =====================================================================
+# Servizio
+# =====================================================================
+servizio Gestionale
+    ascolta porta 47840
+    monta cartella «pubblico» su «/»
+
+    # ------------------------------------------------------------------ sessione
+    percorso «/api/sessione» metodo GET
+        ricevi richiesta
+        rispondi pagine.risposta_json(esegui stato_sessione(richiesta))
+    chiudi percorso
+
+    percorso «/api/accedi» metodo POST
+        ricevi richiesta
+        dati = esegui pagine.leggi_json(richiesta; ())
+        nome_utente = dati?.nome_utente ?? «»
+        password = dati?.password ?? «»
+        riga = esegui interroga_uno(archivio;
+            «SELECT id, nome_utente, nome, impronta, ruolo, attivo FROM utenti WHERE nome_utente = ?»;
+            [nome_utente])
+        se riga = nullo
+            rispondi pagine.risposta_json((errore: «Credenziali non valide.»); 401)
+        altrimenti
+            se pagine.verifica_password(password; riga.impronta) e riga.attivo = 1
+                esegui pagine.sessione_imposta(richiesta; «utente»; (
+                    id: riga.id; nome_utente: riga.nome_utente; nome: riga.nome; ruolo: riga.ruolo))
+                esegui pagine.sessione_imposta(richiesta; «ruolo»; riga.ruolo)
+                esegui annota(riga.nome_utente; «accesso»; «Accesso al gestionale»)
+                rispondi pagine.risposta_json((autenticato: vero;
+                    utente: (id: riga.id; nome_utente: riga.nome_utente; nome: riga.nome; ruolo: riga.ruolo);
+                    ruolo: riga.ruolo))
+            altrimenti
+                rispondi pagine.risposta_json((errore: «Credenziali non valide.»); 401)
+            chiudi se
+        chiudi se
+    chiudi percorso
+
+    percorso «/api/esci» metodo POST
+        ricevi richiesta
+        esegui pagine.sessione_svuota(richiesta)
+        rispondi pagine.risposta_json((autenticato: falso; utente: {}; ruolo: «»))
+    chiudi percorso
+
+    # ------------------------------------------------------------------ utenti
+    percorso «/api/utenti» metodo GET
+        ricevi richiesta
+        se esegui è_amministratore(richiesta)
+            righe = esegui interroga(archivio;
+                «SELECT id, nome_utente, nome, ruolo, attivo FROM utenti ORDER BY nome_utente»)
+            rispondi pagine.risposta_json(righe)
+        altrimenti
+            rispondi pagine.risposta_json((errore: «Accesso riservato agli amministratori.»); 403)
+        chiudi se
+    chiudi percorso
+
+    percorso «/api/utenti/nuovo» metodo POST
+        ricevi richiesta
+        se esegui è_amministratore(richiesta)
+            dati = esegui pagine.leggi_json(richiesta; ())
+            nome_utente = dati?.nome_utente ?? «»
+            nome = dati?.nome ?? «»
+            password = dati?.password ?? «»
+            ruolo = dati?.ruolo ?? «operatore»
+            se testi.lunghezza_testo(nome_utente) < 3 o testi.lunghezza_testo(password) < 8
+                rispondi pagine.risposta_json((esito: falso; messaggio: «Nome utente (min 3) e password (min 8) sono obbligatori.»); 400)
+            altrimenti
+                prova
+                    esegui inserisci(archivio; «utenti»; (
+                        nome_utente: nome_utente; nome: nome;
+                        impronta: pagine.impronta_password(password);
+                        ruolo: ruolo; attivo: 1;
+                        creato: tempo.a_testo(tempo.adesso(); «%d/%m/%Y %H:%M»)))
+                    esegui annota(esegui nome_sessione(richiesta); «utente_creato»; nome_utente)
+                    rispondi pagine.risposta_json((esito: vero; messaggio: «Utente creato.»))
+                riprendi problema
+                    rispondi pagine.risposta_json((esito: falso; messaggio: «Impossibile creare l'utente: » · problema.messaggio); 400)
+                chiudi prova
+            chiudi se
+        altrimenti
+            rispondi pagine.risposta_json((errore: «Accesso riservato agli amministratori.»); 403)
+        chiudi se
+    chiudi percorso
+
+    percorso «/api/utenti/ruolo» metodo POST
+        ricevi richiesta
+        se esegui è_amministratore(richiesta)
+            dati = esegui pagine.leggi_json(richiesta; ())
+            id = dati?.id ?? 0
+            ruolo = dati?.ruolo ?? «operatore»
+            esegui aggiorna(archivio; «utenti»; (ruolo: ruolo); «id = ?»; [id])
+            esegui annota(esegui nome_sessione(richiesta); «ruolo_cambiato»; «Utente » · testo(id) · « → » · ruolo)
+            rispondi pagine.risposta_json((esito: vero; messaggio: «Ruolo aggiornato.»))
+        altrimenti
+            rispondi pagine.risposta_json((errore: «Accesso riservato agli amministratori.»); 403)
+        chiudi se
+    chiudi percorso
+
+    percorso «/api/utenti/elimina» metodo POST
+        ricevi richiesta
+        se esegui è_amministratore(richiesta)
+            dati = esegui pagine.leggi_json(richiesta; ())
+            id = dati?.id ?? 0
+            riga = esegui interroga_uno(archivio; «SELECT nome_utente FROM utenti WHERE id = ?»; [id])
+            se riga <> nullo e riga.nome_utente <> «admin»
+                esegui elimina(archivio; «utenti»; «id = ?»; [id])
+                esegui annota(esegui nome_sessione(richiesta); «utente_eliminato»; riga.nome_utente)
+                rispondi pagine.risposta_json((esito: vero; messaggio: «Utente eliminato.»))
+            altrimenti
+                rispondi pagine.risposta_json((esito: falso; messaggio: «L'amministratore principale non può essere eliminato.»); 400)
+            chiudi se
+        altrimenti
+            rispondi pagine.risposta_json((errore: «Accesso riservato agli amministratori.»); 403)
+        chiudi se
+    chiudi percorso
+
+    # ------------------------------------------------------------------ record
+    percorso «/api/record» metodo GET
+        ricevi richiesta
+        se esegui utente_sessione(richiesta) = nullo
+            rispondi pagine.risposta_json((errore: «Accesso richiesto.»); 401)
+        altrimenti
+            cerca = richiesta.query?.cerca ?? «»
+            categoria = richiesta.query?.categoria ?? «»
+            pagina = numero(richiesta.query?.pagina ?? «1»)
+            per_pagina = numero(richiesta.query?.per_pagina ?? «8»)
+            se pagina < 1
+                pagina = 1
+            chiudi se
+            se per_pagina < 1 o per_pagina > 100
+                per_pagina = 8
+            chiudi se
+            condizioni = «1=1»
+            parametri = []
+            se cerca <> «»
+                condizioni = condizioni · « AND (titolo LIKE ? OR note LIKE ? OR categoria LIKE ?)»
+                parametri = esegui raccolte.aggiungi(parametri; «%» · cerca · «%»)
+                parametri = esegui raccolte.aggiungi(parametri; «%» · cerca · «%»)
+                parametri = esegui raccolte.aggiungi(parametri; «%» · cerca · «%»)
+            chiudi se
+            se categoria <> «»
+                condizioni = condizioni · « AND categoria = ?»
+                parametri = esegui raccolte.aggiungi(parametri; categoria)
+            chiudi se
+            totale = esegui valore(archivio; «SELECT COUNT(*) FROM record WHERE » · condizioni; parametri)
+            scarto = (pagina - 1) × per_pagina
+            parametri_pagina = esegui raccolte.aggiungi(parametri; per_pagina)
+            parametri_pagina = esegui raccolte.aggiungi(parametri_pagina; scarto)
+            righe = esegui interroga(archivio;
+                «SELECT id, titolo, categoria, importo, stato, data, note FROM record WHERE » · condizioni · « ORDER BY data DESC, id DESC LIMIT ? OFFSET ?»;
+                parametri_pagina)
+            categorie_righe = esegui interroga(archivio; «SELECT DISTINCT categoria FROM record ORDER BY categoria»)
+            categorie = []
+            per ogni voce in categorie_righe
+                categorie = esegui raccolte.aggiungi(categorie; voce.categoria)
+            chiudi per
+            rispondi pagine.risposta_json((voci: righe; totale: totale;
+                pagina: pagina; per_pagina: per_pagina; categorie: categorie))
+        chiudi se
+    chiudi percorso
+
+    percorso «/api/record/salva» metodo POST
+        ricevi richiesta
+        se esegui utente_sessione(richiesta) = nullo
+            rispondi pagine.risposta_json((errore: «Accesso richiesto.»); 401)
+        altrimenti
+            dati = esegui pagine.leggi_json(richiesta; ())
+            id = dati?.id ?? 0
+            titolo = dati?.titolo ?? «»
+            categoria = dati?.categoria ?? «generale»
+            importo = numero(dati?.importo ?? 0)
+            stato = dati?.stato ?? «attivo»
+            data = dati?.data ?? tempo.a_testo(tempo.adesso(); «%Y-%m-%d»)
+            note = dati?.note ?? «»
+            se titolo = «»
+                rispondi pagine.risposta_json((errore: «Il titolo è obbligatorio.»); 400)
+            altrimenti
+                se id = 0
+                    esegui inserisci(archivio; «record»; (
+                        titolo: titolo; categoria: categoria; importo: importo; stato: stato;
+                        data: data; note: note; creato_da: esegui nome_sessione(richiesta);
+                        creato: tempo.a_testo(tempo.adesso(); «%d/%m/%Y %H:%M»)))
+                    id = esegui ultimo_id(archivio)
+                    esegui annota(esegui nome_sessione(richiesta); «record_creato»; titolo)
+                altrimenti
+                    esegui aggiorna(archivio; «record»; (
+                        titolo: titolo; categoria: categoria; importo: importo; stato: stato;
+                        data: data; note: note); «id = ?»; [id])
+                    esegui annota(esegui nome_sessione(richiesta); «record_aggiornato»; titolo)
+                chiudi se
+                riga = esegui interroga_uno(archivio;
+                    «SELECT id, titolo, categoria, importo, stato, data, note FROM record WHERE id = ?»; [id])
+                rispondi pagine.risposta_json(riga)
+            chiudi se
+        chiudi se
+    chiudi percorso
+
+    percorso «/api/record/elimina» metodo POST
+        ricevi richiesta
+        se esegui utente_sessione(richiesta) = nullo
+            rispondi pagine.risposta_json((errore: «Accesso richiesto.»); 401)
+        altrimenti
+            dati = esegui pagine.leggi_json(richiesta; ())
+            id = dati?.id ?? 0
+            riga = esegui interroga_uno(archivio; «SELECT titolo FROM record WHERE id = ?»; [id])
+            se riga = nullo
+                rispondi pagine.risposta_json((esito: falso; messaggio: «Record inesistente.»); 404)
+            altrimenti
+                esegui elimina(archivio; «record»; «id = ?»; [id])
+                esegui annota(esegui nome_sessione(richiesta); «record_eliminato»; riga.titolo)
+                rispondi pagine.risposta_json((esito: vero; messaggio: «Record eliminato.»))
+            chiudi se
+        chiudi se
+    chiudi percorso
+
+    # ------------------------------------------------------------------ statistiche
+    percorso «/api/statistiche» metodo GET
+        ricevi richiesta
+        se esegui utente_sessione(richiesta) = nullo
+            rispondi pagine.risposta_json((errore: «Accesso richiesto.»); 401)
+        altrimenti
+            totale_record = esegui valore(archivio; «SELECT COUNT(*) FROM record»; [])
+            importo_totale = esegui valore(archivio; «SELECT COALESCE(SUM(importo), 0) FROM record»; [])
+            utenti_attivi = esegui valore(archivio; «SELECT COUNT(*) FROM utenti WHERE attivo = 1»; [])
+            per_categoria = esegui interroga(archivio;
+                «SELECT categoria AS etichetta, COALESCE(SUM(importo), 0) AS valore FROM record GROUP BY categoria ORDER BY valore DESC»)
+            serie = esegui interroga(archivio;
+                «SELECT substr(data, 6, 2) AS etichetta, COALESCE(SUM(importo), 0) AS valore FROM record GROUP BY substr(data, 6, 2) ORDER BY etichetta»)
+            rispondi pagine.risposta_json((totale_record: totale_record; importo_totale: importo_totale;
+                utenti_attivi: utenti_attivi; per_categoria: per_categoria; serie: serie))
+        chiudi se
+    chiudi percorso
+
+    percorso «/api/registro» metodo GET
+        ricevi richiesta
+        se esegui è_amministratore(richiesta)
+            righe = esegui interroga(archivio;
+                «SELECT id, utente, operazione AS operazione, dettaglio, quando AS data_ora FROM registro ORDER BY id DESC LIMIT 40»)
+            rispondi pagine.risposta_json(righe)
+        altrimenti
+            rispondi pagine.risposta_json((errore: «Accesso riservato agli amministratori.»); 403)
+        chiudi se
+    chiudi percorso
+
+    # ------------------------------------------------------------------ allegati
+    percorso «/api/allegati» metodo GET
+        ricevi richiesta
+        se esegui utente_sessione(richiesta) = nullo
+            rispondi pagine.risposta_json((errore: «Accesso richiesto.»); 401)
+        altrimenti
+            righe = esegui interroga(archivio;
+                «SELECT id, nome_file, nome_originale, dimensione, tipo, caricato_da, quando AS data_ora FROM allegati ORDER BY id DESC»)
+            rispondi pagine.risposta_json(righe)
+        chiudi se
+    chiudi percorso
+
+    percorso «/api/allegati» metodo POST
+        ricevi richiesta
+        se esegui utente_sessione(richiesta) = nullo
+            rispondi pagine.risposta_json((errore: «Accesso richiesto.»); 401)
+        altrimenti
+            file = richiesta.file[0] ?? nullo
+            se file = nullo
+                rispondi pagine.risposta_json((esito: falso; messaggio: «Nessun file ricevuto.»); 400)
+            altrimenti
+                se file.dimensione > 8388608
+                    rispondi pagine.risposta_json((esito: falso; messaggio: «Il file supera 8 MB.»); 400)
+                altrimenti
+                    pulito = testi.slug(testi.senza_accenti(file.nome_file))
+                    se pulito = «»
+                        pulito = «allegato»
+                    chiudi se
+                    nome = «allegati/» · pulito · «-» · pagine.casuale(6)
+                    esegui archivi.scrivi_binario(nome; file.dati)
+                    esegui inserisci(archivio; «allegati»; (
+                        nome_file: nome; nome_originale: file.nome_file;
+                        dimensione: file.dimensione; tipo: file.tipo;
+                        caricato_da: esegui nome_sessione(richiesta);
+                        quando: tempo.a_testo(tempo.adesso(); «%d/%m/%Y %H:%M»)))
+                    esegui annota(esegui nome_sessione(richiesta); «allegato_caricato»; file.nome_file)
+                    rispondi pagine.risposta_json((esito: vero; messaggio: «Allegato caricato.»; id: esegui ultimo_id(archivio)))
+                chiudi se
+            chiudi se
+        chiudi se
+    chiudi percorso
+
+    percorso «/api/allegati/scarica/:id» metodo GET
+        ricevi richiesta
+        se esegui utente_sessione(richiesta) = nullo
+            rispondi pagine.risposta_json((errore: «Accesso richiesto.»); 401)
+        altrimenti
+            riga = esegui interroga_uno(archivio;
+                «SELECT nome_file, nome_originale, tipo FROM allegati WHERE id = ?»; [richiesta.parametri.id])
+            se riga = nullo
+                rispondi pagine.risposta_json((errore: «Allegato inesistente.»); 404)
+            altrimenti
+                se esegui archivi.esiste(riga.nome_file)
+                    contenuto = esegui archivi.leggi_binario(riga.nome_file)
+                    rispondi (stato: 200; tipo: riga.tipo;
+                        intestazioni: {«Content-Disposition»: «attachment; filename="» · riga.nome_originale · «"»};
+                        corpo: contenuto)
+                altrimenti
+                    rispondi pagine.risposta_json((errore: «File mancante sul server.»); 404)
+                chiudi se
+            chiudi se
+        chiudi se
+    chiudi percorso
+
+    percorso «/api/allegati/elimina» metodo POST
+        ricevi richiesta
+        se esegui utente_sessione(richiesta) = nullo
+            rispondi pagine.risposta_json((errore: «Accesso richiesto.»); 401)
+        altrimenti
+            dati = esegui pagine.leggi_json(richiesta; ())
+            id = dati?.id ?? 0
+            riga = esegui interroga_uno(archivio; «SELECT nome_file, nome_originale FROM allegati WHERE id = ?»; [id])
+            se riga <> nullo
+                se esegui archivi.esiste(riga.nome_file)
+                    esegui archivi.cancella(riga.nome_file)
+                chiudi se
+                esegui elimina(archivio; «allegati»; «id = ?»; [id])
+                esegui annota(esegui nome_sessione(richiesta); «allegato_eliminato»; riga.nome_originale)
+                rispondi pagine.risposta_json((esito: vero; messaggio: «Allegato eliminato.»))
+            altrimenti
+                rispondi pagine.risposta_json((esito: falso; messaggio: «Allegato inesistente.»); 404)
+            chiudi se
+        chiudi se
+    chiudi percorso
+chiudi servizio

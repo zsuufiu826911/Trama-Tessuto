@@ -1,0 +1,9 @@
+[progetto]
+nome = "ponte"
+ingresso = "servizio.trama"
+descrizione = "Esempio di ponte tipizzato Trama ↔ Tessuto"
+licenza = "didattico"
+
+[frontend]
+ingresso = "app.tessuto"
+uscita = "pubblico"

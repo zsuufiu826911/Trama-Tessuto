@@ -1,0 +1,94 @@
+usa contratto «servizi/api.trama» come api
+
+# =====================================================================
+# Guscio applicativo: barra, menu laterale, sessione e uscita.
+# =====================================================================
+componente Guscio
+    fili titolo : testo = «» ; sottotitolo : testo = «» ; attivo : testo = «» ;
+         classe : testo = «»
+    filo uscita_in_corso : logico = falso
+
+    nodo voci : lista(mappa)
+        intreccia se Sessione.ruolo = «amministratore» allora [
+            (etichetta: «Dashboard»; percorso: «/dashboard»; icona: «casa»);
+            (etichetta: «Utenti»; percorso: «/utenti»; icona: «utenti»);
+            (etichetta: «Record»; percorso: «/record»; icona: «elenco»);
+            (etichetta: «Allegati»; percorso: «/allegati»; icona: «cartella»)
+        ] altrimenti [
+            (etichetta: «Dashboard»; percorso: «/dashboard»; icona: «casa»);
+            (etichetta: «Record»; percorso: «/record»; icona: «elenco»);
+            (etichetta: «Allegati»; percorso: «/allegati»; icona: «cartella»)
+        ]
+
+    azione vai
+        naviga evento.valore
+
+    azione esci
+        se uscita_in_corso
+            restituisci
+        aggiorna uscita_in_corso con vero
+        prova
+            esegui api.esci()
+            aggiorna Sessione.utente con ()
+            aggiorna Sessione.ruolo con «»
+            aggiorna Sessione.autenticato con falso
+            naviga «/»
+        riprendi problema
+            aggiorna uscita_in_corso con falso
+        finalmente
+            aggiorna uscita_in_corso con falso
+
+    azione cambia_tema
+        se Sessione.tema = «chiaro»
+            aggiorna Sessione.tema con «scuro»
+        altrimenti
+            aggiorna Sessione.tema con «chiaro»
+        pagina.tema(Sessione.tema)
+
+    stile
+        radice
+            sfondo: @sfondo
+        .guscio-utente
+            allinea: centro
+            spazio: 9
+        .guscio-nome
+            dimensione: 13
+            peso: medio
+        .guscio-ruolo
+            testo: @tenue
+            dimensione: 11
+            trasformazione_testo: maiuscolo
+            spaziatura_caratteri: 0.06
+        .guscio-contenuto
+            spazio: 18
+        .guscio-tema
+            dimensione: 20
+
+    tessuto
+        Cornice classe: classe
+            incavo nome: «barra»
+                BarraSuperiore titolo: titolo; sottotitolo: sottotitolo
+                    incavo nome: «azioni»
+                        riga spazio: 10 allinea: centro
+                            bottone tipo: «testo» premuto: cambia_tema; descrizione_accessibile: «Cambia tema»
+                                icona nome: (se Sessione.tema = «chiaro» allora «luna» altrimenti «sole»); dimensione: 20
+                            bottone tipo: «secondario» premuto: esci; disabilitato: uscita_in_corso
+                                icona nome: «uscita»
+                                se uscita_in_corso
+                                    testo «Esco…»
+                                altrimenti
+                                    testo «Esci»
+            incavo nome: «laterale»
+                LateraleApplicazione titolo: «Trama Gestionale»
+                    colonna spazio: 6
+                        riga classe: «guscio-utente»
+                            riquadro classe: «t-iniziale»
+                                testo contenuto: testo.iniziali(Sessione.utente.nome ?? «Utente»)
+                            colonna spazio: 2
+                                testo contenuto: Sessione.utente.nome ?? «Utente» classe: «guscio-nome»
+                                testo contenuto: Sessione.utente.ruolo ?? Sessione.ruolo classe: «guscio-ruolo»
+                    separatore
+                    MenuLaterale voci: voci; attivo: attivo; scelto: vai
+            incavo nome: «contenuto»
+                colonna classe: «guscio-contenuto»
+                    incavo

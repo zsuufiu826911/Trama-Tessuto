@@ -1,0 +1,49 @@
+usa contratto «servizi/api.trama» come api
+usa «componenti/guscio.tessuto» di {Guscio}
+
+pagina Dashboard
+    filo statistiche : mappa = ()
+    filo registro : lista(mappa) = []
+    filo caricamento : logico = vero
+    filo errore : testo = «»
+
+    azione carica
+        aggiorna caricamento con vero
+        prova
+            filo dati = esegui api.statistiche()
+            aggiorna statistiche con dati
+            aggiorna errore con «»
+            se Sessione.ruolo = «amministratore»
+                filo righe = esegui api.registro()
+                aggiorna registro con righe
+        riprendi problema
+            aggiorna errore con problema.messaggio
+        finalmente
+            aggiorna caricamento con falso
+
+    nascita
+        carica
+
+    tessuto
+        Guscio titolo: «Dashboard»; sottotitolo: «Panoramica aggiornata dal servizio Trama»; attivo: «/dashboard»
+            colonna spazio: 18
+                se errore <> «»
+                    Avviso tono: «pericolo»; titolo: «Dati non disponibili»; testo: errore; chiudibile: falso
+                se caricamento
+                    Caricamento testo: «Carico statistiche…»
+                altrimenti
+                    griglia colonne: 3 spazio: 16
+                        Statistica etichetta: «Record totali»; valore: testo(statistiche.totale_record ?? 0); icona_nome: «elenco»; variazione: «Archivio completo»
+                        Statistica etichetta: «Importo totale»; valore: «€ » · numero.formatta(statistiche.importo_totale ?? 0; 2); icona_nome: «grafico»; variazione: «Somma dei record»; tono: «successo»
+                        Statistica etichetta: «Utenti attivi»; valore: testo(statistiche.utenti_attivi ?? 0); icona_nome: «utenti»; variazione: «Accessi abilitati»
+                    griglia colonne: 2 spazio: 16
+                        Scheda titolo: «Importi per mese»
+                            GraficoBarre dati: statistiche.serie ?? []; x: «etichetta»; y: «valore»; altezza: «260px»
+                        Scheda titolo: «Ripartizione per categoria»
+                            GraficoTorta dati: statistiche.per_categoria ?? []; x: «etichetta»; y: «valore»; altezza: «260px»
+                    se Sessione.ruolo = «amministratore»
+                        Scheda titolo: «Ultime operazioni»
+                            se elenco.vuoto(registro)
+                                StatoVuoto titolo: «Nessuna operazione registrata»
+                            altrimenti
+                                Cronologia eventi: elenco.mappa(registro; con voce → (titolo: voce.operazione; dettaglio: voce.dettaglio · « · » · voce.utente; quando: voce.data_ora))

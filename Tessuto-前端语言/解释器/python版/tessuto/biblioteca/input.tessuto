@@ -1,0 +1,276 @@
+# =============================================================================
+# Tessuto — componenti di input e form
+# Campi etichettati, validazione, pulsanti di invio e barre di azioni.
+# =============================================================================
+
+componente Campo
+    fili etichetta : testo = «» ; obbligatorio : logico = falso ; errore : testo = «» ;
+         descrizione : testo = «» ; classe : testo = «»
+
+    stile
+        radice
+            spazio: 6
+        .campo-etichetta
+            dimensione: 13
+            peso: medio
+        .campo-obbligatorio
+            testo: @pericolo
+        .campo-descrizione
+            testo: @tenue
+            dimensione: 12
+        .campo-errore
+            testo: @pericolo
+            dimensione: 12
+            peso: medio
+
+    tessuto
+        colonna classe: «campo » · classe
+            se etichetta <> «»
+                riga spazio: 3
+                    testo contenuto: etichetta classe: «campo-etichetta»
+                    se obbligatorio
+                        testo contenuto: «*» classe: «campo-obbligatorio»
+            incavo
+            se descrizione <> «» e errore = «»
+                testo contenuto: descrizione classe: «campo-descrizione»
+            se errore <> «»
+                testo contenuto: errore classe: «campo-errore»
+
+componente CampoTesto
+    fili etichetta : testo = «» ; valore : testo = «» ; tipo : testo = «testo» ;
+         segnaposto : testo = «» ; errore : testo = «» ; descrizione : testo = «» ;
+         obbligatorio : logico = falso ; disabilitato : logico = falso ; classe : testo = «»
+    evento cambiato : testo
+
+    azione inoltra
+        emetti cambiato con evento.valore
+
+    tessuto
+        Campo etichetta: etichetta; obbligatorio: obbligatorio; errore: errore; descrizione: descrizione; classe: classe
+            ingresso tipo: tipo; valore: valore; segnaposto: segnaposto; disabilitato: disabilitato;
+                     obbligatorio: obbligatorio; errore: errore; cambiato: inoltra
+
+componente CampoAreaTesto
+    fili etichetta : testo = «» ; valore : testo = «» ; segnaposto : testo = «» ;
+         righe : intero = 4 ; errore : testo = «» ; descrizione : testo = «» ;
+         obbligatorio : logico = falso ; disabilitato : logico = falso ; classe : testo = «»
+    evento cambiato : testo
+
+    azione inoltra
+        emetti cambiato con evento.valore
+
+    tessuto
+        Campo etichetta: etichetta; obbligatorio: obbligatorio; errore: errore; descrizione: descrizione; classe: classe
+            area_testo valore: valore; segnaposto: segnaposto; righe: righe;
+                       disabilitato: disabilitato; obbligatorio: obbligatorio;
+                       errore: errore; cambiato: inoltra
+
+componente CampoNumero
+    fili etichetta : testo = «» ; valore : decimale = 0 ; minimo : decimale = 0 ;
+         massimo : decimale = 999999 ; passo : decimale = 1 ; errore : testo = «» ;
+         descrizione : testo = «» ; obbligatorio : logico = falso ; disabilitato : logico = falso ;
+         classe : testo = «»
+    evento cambiato : decimale
+
+    azione inoltra
+        emetti cambiato con numero.decimale(evento.valore)
+
+    tessuto
+        Campo etichetta: etichetta; obbligatorio: obbligatorio; errore: errore; descrizione: descrizione; classe: classe
+            ingresso tipo: «numero»; valore: valore; minimo: minimo; massimo: massimo; passo: passo;
+                     disabilitato: disabilitato; obbligatorio: obbligatorio;
+                     errore: errore; cambiato: inoltra
+
+componente CampoPassword
+    fili etichetta : testo = «» ; valore : testo = «» ; segnaposto : testo = «» ;
+         errore : testo = «» ; descrizione : testo = «» ; obbligatorio : logico = falso ;
+         disabilitato : logico = falso ; classe : testo = «»
+    evento cambiato : testo
+
+    azione inoltra
+        emetti cambiato con evento.valore
+
+    tessuto
+        CampoTesto etichetta: etichetta; valore: valore; tipo: «password»; segnaposto: segnaposto;
+                 errore: errore; descrizione: descrizione; obbligatorio: obbligatorio;
+                 disabilitato: disabilitato; classe: classe; cambiato: inoltra
+
+componente CampoSelezione
+    fili etichetta : testo = «» ; valore : testo = «» ; opzioni : lista(mappa) = [] ;
+         errore : testo = «» ; descrizione : testo = «» ; obbligatorio : logico = falso ;
+         disabilitato : logico = falso ; classe : testo = «»
+    evento cambiato : testo
+
+    azione inoltra
+        emetti cambiato con evento.valore
+
+    tessuto
+        Campo etichetta: etichetta; obbligatorio: obbligatorio; errore: errore; descrizione: descrizione; classe: classe
+            selezione valore: valore; disabilitato: disabilitato; obbligatorio: obbligatorio;
+                      errore: errore; cambiato: inoltra
+                per opzione in opzioni chiave: opzione.valore
+                    opzione valore: opzione.valore
+                        testo contenuto: opzione.etichetta
+
+componente CampoData
+    fili etichetta : testo = «» ; valore : testo = «» ; errore : testo = «» ;
+         descrizione : testo = «» ; obbligatorio : logico = falso ; disabilitato : logico = falso ;
+         classe : testo = «»
+    evento cambiato : testo
+
+    azione inoltra
+        emetti cambiato con evento.valore
+
+    tessuto
+        Campo etichetta: etichetta; obbligatorio: obbligatorio; errore: errore; descrizione: descrizione; classe: classe
+            ingresso tipo: «data»; valore: valore; disabilitato: disabilitato;
+                     obbligatorio: obbligatorio; errore: errore; cambiato: inoltra
+
+componente CampoInterruttore
+    fili etichetta : testo = «» ; valore : logico = falso ; descrizione : testo = «» ;
+         disabilitato : logico = falso ; classe : testo = «»
+    evento cambiato : logico
+
+    azione inoltra
+        emetti cambiato con evento.valore
+
+    stile
+        radice
+            spazio: 4
+        .campo-descrizione
+            testo: @tenue
+            dimensione: 12
+
+    tessuto
+        colonna classe: «campo-interruttore » · classe
+            interruttore valore: valore; etichetta: etichetta; disabilitato: disabilitato;
+                         cambiato: inoltra
+            se descrizione <> «»
+                testo contenuto: descrizione classe: «campo-descrizione»
+
+componente CampoCasella
+    fili etichetta : testo = «» ; valore : logico = falso ; descrizione : testo = «» ;
+         disabilitato : logico = falso ; classe : testo = «»
+    evento cambiato : logico
+
+    azione inoltra
+        emetti cambiato con evento.valore
+
+    stile
+        radice
+            spazio: 4
+        .campo-descrizione
+            testo: @tenue
+            dimensione: 12
+        .campo-casella-etichetta
+            dimensione: 12
+            peso: forte
+
+    tessuto
+        colonna classe: «campo-casella » · classe
+            riga allinea: «center» spazio: 8
+                casella valore: valore; etichetta: etichetta; disabilitato: disabilitato;
+                         cambiato: inoltra
+                se etichetta <> «»
+                    testo contenuto: etichetta classe: «campo-casella-etichetta»
+            se descrizione <> «»
+                testo contenuto: descrizione classe: «campo-descrizione»
+
+componente BarraAzioni
+    fili allineamento : testo = «fine» ; classe : testo = «»
+
+    stile
+        radice
+            spazio: 10
+            avvolgimento: avvolgi
+            margine: 8 0 0 0
+        .allineamento-inizio
+            giustifica: inizio
+        .allineamento-centro
+            giustifica: centro
+        .allineamento-fine
+            giustifica: fine
+
+    tessuto
+        riga classe: «barra-azioni allineamento-{allineamento} {classe}»
+            incavo
+
+componente Ricerca
+    fili valore : testo = «» ; segnaposto : testo = «Cerca…» ; classe : testo = «»
+    evento cercato : testo
+
+    azione inoltra
+        emetti cercato con evento.valore
+
+    stile
+        radice
+            larghezza: «280px»
+        quando larghezza <= 640
+            radice
+                larghezza: «100%»
+
+    tessuto
+        ingresso tipo: «ricerca»; valore: valore; segnaposto: segnaposto;
+                 classe: «ricerca » · classe; cambiato: inoltra;
+                 descrizione_accessibile: segnaposto
+
+
+componente CampoFile
+    fili etichetta : testo = «» ; accetta : testo = «» ; multiplo : logico = falso ;
+         descrizione : testo = «» ; disabilitato : logico = falso ; classe : testo = «»
+    evento scelto : mappa
+
+    azione inoltra
+        emetti scelto con evento.file
+
+    stile
+        radice
+            spazio: 6
+        .campo-file-etichetta
+            dimensione: 13
+            peso: medio
+        .campo-file-descrizione
+            testo: @tenue
+            dimensione: 12
+
+    tessuto
+        colonna classe: «campo-file » · classe
+            se etichetta <> «»
+                testo contenuto: etichetta classe: «campo-file-etichetta»
+            allegato accetta: accetta; multiplo: multiplo; disabilitato: disabilitato;
+                     etichetta: etichetta; scelto: inoltra
+            se descrizione <> «»
+                testo contenuto: descrizione classe: «campo-file-descrizione»
+
+
+componente CampoRadio
+    fili etichetta : testo = «» ; valore : testo = «» ; opzioni : lista(mappa) = [] ;
+         descrizione : testo = «» ; disabilitato : logico = falso ; classe : testo = «»
+    evento cambiato : testo
+
+    azione inoltra
+        se evento.valore <> nullo
+            emetti cambiato con evento.valore
+
+    stile
+        radice
+            spazio: 6
+        .campo-radio-etichetta
+            dimensione: 13
+            peso: medio
+        .campo-radio-opzione
+            allinea: centro
+            spazio: 8
+            dimensione: 13
+
+    tessuto
+        colonna classe: «campo-radio » · classe
+            se etichetta <> «»
+                testo contenuto: etichetta classe: «campo-radio-etichetta»
+            per opzione in opzioni chiave: opzione.valore
+                riga classe: «campo-radio-opzione»
+                    radio nome: etichetta; valore: opzione.valore; attivo: opzione.valore = valore;
+                          etichetta: opzione.etichetta; disabilitato: disabilitato; cambiato: inoltra
+                    testo contenuto: opzione.etichetta
+            se descrizione <> «»
+                testo contenuto: descrizione classe: «campo-descrizione»

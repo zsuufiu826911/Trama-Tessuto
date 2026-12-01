@@ -1,0 +1,10 @@
+[progetto]
+nome = "contatore"
+versione = "1.0.0"
+ingresso = "app.tessuto"
+descrizione = "Contatore reattivo in Trama Tessuto"
+licenza = "didattico"
+
+[frontend]
+ingresso = "app.tessuto"
+uscita = "pubblico"

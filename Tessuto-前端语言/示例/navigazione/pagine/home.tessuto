@@ -1,0 +1,18 @@
+usa «componenti.tessuto» di {Testata}
+
+pagina Home
+    azione vai
+        naviga «/chi-siamo»
+
+    tessuto
+        colonna
+            Testata attivo: «/»
+            colonna spaziatura: 48 massima_larghezza: «900px» margine: «0 auto» spazio: 18
+                Etichetta testo: «Pagina iniziale»; tono: «primario»
+                Titolo testo: «Una pagina, un componente, uno stato.»; livello: 1
+                TestoSecondario testo: «La navigazione usa il router di Tessuto: il cambio pagina conserva lo stato globale e aggiorna solo il contenuto.»
+                riga spazio: 10
+                    bottone tipo: «primario» premuto: vai
+                        testo «Scopri di più»
+                Scheda titolo: «Perché un router nativo»
+                    testo contenuto: «I percorsi sono dichiarati in Tessuto, con guardie e pagina di riserva. Nessuna configurazione JavaScript manuale.»

@@ -1,0 +1,25 @@
+usa «pagine/home.tessuto» di {Home}
+usa «pagine/chi_siamo.tessuto» di {ChiSiamo}
+usa «pagine/contatti.tessuto» di {Contatti}
+
+tema chiaro
+    sfondo: «#f8fafc»
+    superficie: «#ffffff»
+    testo: «#0f172a»
+    tenue: «#64748b»
+    bordo: «#e2e8f0»
+    primario: «#1d4ed8»
+    primario_testo: «#ffffff»
+    pericolo: «#b91c1c»
+    successo: «#15803d»
+    attenzione: «#b45309»
+    raggio: 12
+
+applicazione Navigazione
+    titolo: «Navigazione — Trama Tessuto»
+    tema: «chiaro»
+    percorso «/» pagina Home
+    percorso «/chi-siamo» pagina ChiSiamo
+    percorso «/contatti» pagina Contatti
+    altrimenti pagina Home
+chiudi applicazione

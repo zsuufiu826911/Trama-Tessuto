@@ -1,0 +1,9 @@
+[progetto]
+nome = "statistiche"
+ingresso = "app.tessuto"
+descrizione = "Dashboard di statistiche e grafici in Tessuto"
+licenza = "didattico"
+
+[frontend]
+ingresso = "app.tessuto"
+uscita = "pubblico"

@@ -1,0 +1,163 @@
+tema chiaro
+    sfondo: «#f5f3ff»
+    superficie: «#ffffff»
+    testo: «#1e1b4b»
+    tenue: «#6b7280»
+    bordo: «#e5e7eb»
+    primario: «#6d28d9»
+    primario_testo: «#ffffff»
+    pericolo: «#b91c1c»
+    successo: «#15803d»
+    attenzione: «#b45309»
+    raggio: 12
+
+componente GestoreAttivita
+    filo attivita : lista(mappa) = []
+    filo nuovo : testo = «»
+    filo filtro : testo = «tutte»
+    filo errore : testo = «»
+
+    nodo visibili : lista(mappa)
+        intreccia se filtro = «aperte» allora elenco.filtra(attivita; con a → non a.fatto) altrimenti se filtro = «completate» allora elenco.filtra(attivita; con a → a.fatto) altrimenti attivita
+
+    nodo aperte : intero
+        intreccia elenco.lunghezza(elenco.filtra(attivita; con a → non a.fatto))
+
+    nodo completate : intero
+        intreccia elenco.lunghezza(elenco.filtra(attivita; con a → a.fatto))
+
+    azione salva
+        esegui locale.scrivi(«attivita»; attivita)
+
+    azione aggiungi
+        se testo.ritaglia(nuovo) = «»
+            aggiorna errore con «Scrivi un'attività prima di aggiungerla.»
+            restituisci
+        aggiorna attivita con elenco.unito(attivita; [(id: casuale.intero(100000; 999999); testo: testo.ritaglia(nuovo); fatto: falso)])
+        aggiorna nuovo con «»
+        aggiorna errore con «»
+        salva
+
+    azione aggiorna_nuovo
+        aggiorna nuovo con evento.valore
+
+    azione cambia_filtro
+        aggiorna filtro con evento.valore
+
+    azione alterna
+        filo id = evento.valore
+        aggiorna attivita con elenco.mappa(attivita; con a → se a.id = id allora (id: a.id; testo: a.testo; fatto: non a.fatto) altrimenti a)
+        salva
+
+    azione elimina
+        filo id = evento.valore
+        aggiorna attivita con elenco.filtra(attivita; con a → a.id <> id)
+        salva
+
+    azione svuota_completate
+        aggiorna attivita con elenco.filtra(attivita; con a → non a.fatto)
+        salva
+
+    nascita
+        aggiorna attivita con locale.leggi(«attivita»; [])
+
+    stile
+        radice
+            larghezza: «720px»
+            massima_larghezza: «100%»
+            spazio: 18
+        .attivita-titolo
+            dimensione: 28
+            peso: forte
+        .attivita-sottotitolo
+            testo: @tenue
+            dimensione: 13
+        .attivita-aggiunta
+            colonne: 1fr auto
+            spazio: 10
+            allinea: fine
+        .attivita-filtri
+            spazio: 6
+        .attivita-riga
+            allinea: centro
+            giustifica: spazio_tra
+            spazio: 12
+            spaziatura: 10 12
+            bordo_inferiore: 1 solido @bordo
+        .attivita-testo
+            dimensione: 14
+            crescita: 1
+        .attivita-fatto
+            decorazione: barrato
+            testo: @tenue
+        .attivita-azioni
+            spazio: 4
+        .attivita-vuoto
+            spaziatura: 30
+            allinea: centro
+            testo: @tenue
+        .contatore
+            dimensione: 12
+            testo: @tenue
+
+    tessuto
+        colonna classe: «attivita-gestore»
+            colonna spazio: 4
+                testo contenuto: «Le tue attività» classe: «attivita-titolo»
+                testo contenuto: «Aggiungi, completa e filtra. Lo stato resta nel browser.» classe: «attivita-sottotitolo»
+            griglia classe: «attivita-aggiunta» colonne: «1fr auto» spazio: 10
+                ingresso valore: nuovo; segnaposto: «Che cosa devi fare?»; etichetta: «Nuova attività»; inviato: aggiungi; cambiato: aggiorna_nuovo
+                bottone tipo: «primario» premuto: aggiungi
+                    icona nome: «piu»
+                    testo «Aggiungi»
+            se errore <> «»
+                Avviso tono: «pericolo»; testo: errore
+            riga classe: «attivita-filtri»
+                bottone tipo: (se filtro = «tutte» allora «primario» altrimenti «secondario»); premuto: cambia_filtro; valore: «tutte»
+                    testo contenuto: «Tutte ({elenco.lunghezza(attivita)})»
+                bottone tipo: (se filtro = «aperte» allora «primario» altrimenti «secondario»); premuto: cambia_filtro; valore: «aperte»
+                    testo contenuto: «Aperte ({aperte})»
+                bottone tipo: (se filtro = «completate» allora «primario» altrimenti «secondario»); premuto: cambia_filtro; valore: «completate»
+                    testo contenuto: «Completate ({completate})»
+                bottone tipo: «testo» premuto: svuota_completate; disabilitato: completate = 0
+                    testo «Pulisci completate»
+            colonna
+                per a in visibili chiave: a.id
+                    riga classe: «attivita-riga» spazio: 12
+                        bottone tipo: «testo» premuto: alterna; valore: a.id; descrizione_accessibile: «Segna come completata»
+                            icona nome: (se a.fatto allora «spunta» altrimenti «cerchio»)
+                        testo contenuto: a.testo classe: «attivita-testo {se a.fatto allora «attivita-fatto» altrimenti «»}»
+                        bottone tipo: «testo» premuto: elimina; valore: a.id; descrizione_accessibile: «Elimina attività»
+                            icona nome: «cestino»
+                vuoto
+                    colonna classe: «attivita-vuoto» spazio: 8
+                        icona nome: «spunta»; dimensione: 34
+                        testo contenuto: «Nessuna attività in questa vista.»
+            testo contenuto: «{aperte} da fare · {completate} completate» classe: «contatore»
+
+pagina Home
+    stile
+        radice
+            allinea: centro
+            spaziatura: 28
+            minima_altezza: «100vh»
+            sfondo: @sfondo
+        .attivita-scheda
+            sfondo: @superficie
+            bordo: 1 solido @bordo
+            raggio: @raggio
+            spaziatura: 28
+            ombra: 0 20 50 «#1e1b4b14»
+            larghezza: «760px»
+            massima_larghezza: «100%»
+
+    tessuto
+        colonna classe: «attivita-scheda»
+            GestoreAttivita
+
+applicazione Attivita
+    titolo: «Attività — Trama Tessuto»
+    tema: «chiaro»
+    percorso «/» pagina Home
+    altrimenti pagina Home
+chiudi applicazione

@@ -1,0 +1,9 @@
+[progetto]
+nome = "navigazione"
+ingresso = "app.tessuto"
+descrizione = "Applicazione a più pagine con router Tessuto"
+licenza = "didattico"
+
+[frontend]
+ingresso = "app.tessuto"
+uscita = "pubblico"

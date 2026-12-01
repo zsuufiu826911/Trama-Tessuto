@@ -1,0 +1,21 @@
+usa «componenti.tessuto» di {Testata}
+
+pagina ChiSiamo
+    filo contatore : intero = 0
+
+    azione aumenta
+        aggiorna contatore con contatore + 1
+
+    tessuto
+        colonna
+            Testata attivo: «/chi-siamo»
+            colonna spaziatura: 48 massima_larghezza: «900px» margine: «0 auto» spazio: 18
+                Etichetta testo: «Storia»; tono: «successo»
+                Titolo testo: «Un linguaggio che intreccia»; livello: 1
+                TestoSecondario testo: «Trama è nato come linguaggio italiano a grafo di dipendenze. Tessuto aggiunge il frontend con la stessa idea: componenti, stato e stile sono tessuti insieme.»
+                griglia colonne: 3 spazio: 14
+                    Statistica etichetta: «Componenti»; valore: «60+»; icona_nome: «elenco»
+                    Statistica etichetta: «Pagine»; valore: «3»; icona_nome: «casa»
+                    Statistica etichetta: «Clic»; valore: testo(contatore); icona_nome: «attivita»
+                bottone tipo: «secondario» premuto: aumenta
+                    testo «Conta un clic»

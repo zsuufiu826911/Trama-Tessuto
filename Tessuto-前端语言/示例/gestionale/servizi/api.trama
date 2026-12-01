@@ -1,0 +1,165 @@
+# =====================================================================
+# Contratti del ponte per il gestionale.
+# I tipi sono dichiarati una sola volta qui e usati sia dal backend Trama
+# sia dal frontend Tessuto: nessuna duplicazione di strutture.
+# =====================================================================
+
+struttura Utente
+    campo id : intero
+    campo nome_utente : testo
+    campo nome : testo
+    campo ruolo : testo
+    campo attivo : intero
+
+struttura Record
+    campo id : intero
+    campo titolo : testo
+    campo categoria : testo
+    campo importo : decimale
+    campo stato : testo
+    campo data : testo
+    campo note : testo
+
+struttura PaginaRecord
+    campo voci : lista(Record)
+    campo totale : intero
+    campo pagina : intero
+    campo per_pagina : intero
+    campo categorie : lista(testo)
+
+struttura Conteggio
+    campo etichetta : testo
+    campo valore : decimale
+
+struttura PuntoSerie
+    campo etichetta : testo
+    campo valore : decimale
+
+struttura Riepilogo
+    campo totale_record : intero
+    campo importo_totale : decimale
+    campo utenti_attivi : intero
+    campo per_categoria : lista(Conteggio)
+    campo serie : lista(PuntoSerie)
+
+struttura StatoSessione
+    campo autenticato : logico
+    campo utente : mappa
+    campo ruolo : testo
+
+struttura Esito
+    campo esito : logico
+    campo messaggio : testo
+
+struttura VoceRegistro
+    campo id : intero
+    campo utente : testo
+    campo operazione : testo
+    campo dettaglio : testo
+    campo data_ora : testo
+
+struttura Allegato
+    campo id : intero
+    campo nome_file : testo
+    campo nome_originale : testo
+    campo dimensione : intero
+    campo tipo : testo
+    campo caricato_da : testo
+    campo data_ora : testo
+
+# ------------------------------------------------------------------ sessioni
+contratto sessione
+    percorso «/api/sessione»
+    metodo «GET»
+    risposta StatoSessione
+chiudi contratto
+
+contratto accedi
+    percorso «/api/accedi»
+    metodo «POST»
+    richiesta nome_utente : testo ; password : testo
+    risposta StatoSessione
+chiudi contratto
+
+contratto esci
+    percorso «/api/esci»
+    metodo «POST»
+    risposta StatoSessione
+chiudi contratto
+
+# ------------------------------------------------------------------ utenti
+contratto utenti
+    percorso «/api/utenti»
+    metodo «GET»
+    risposta lista(Utente)
+chiudi contratto
+
+contratto crea_utente
+    percorso «/api/utenti/nuovo»
+    metodo «POST»
+    richiesta nome_utente : testo ; nome : testo ; password : testo ; ruolo : testo = «operatore»
+    risposta Esito
+chiudi contratto
+
+contratto cambia_ruolo
+    percorso «/api/utenti/ruolo»
+    metodo «POST»
+    richiesta id : intero ; ruolo : testo
+    risposta Esito
+chiudi contratto
+
+contratto elimina_utente
+    percorso «/api/utenti/elimina»
+    metodo «POST»
+    richiesta id : intero
+    risposta Esito
+chiudi contratto
+
+# ------------------------------------------------------------------ record
+contratto record
+    percorso «/api/record»
+    metodo «GET»
+    richiesta cerca : testo = «» ; categoria : testo = «» ; pagina : intero = 1 ; per_pagina : intero = 8
+    risposta PaginaRecord
+chiudi contratto
+
+contratto salva_record
+    percorso «/api/record/salva»
+    metodo «POST»
+    richiesta id : intero = 0 ; titolo : testo ; categoria : testo ; importo : decimale ; stato : testo = «attivo» ; data : testo = «» ; note : testo = «»
+    risposta Record
+chiudi contratto
+
+contratto elimina_record
+    percorso «/api/record/elimina»
+    metodo «POST»
+    richiesta id : intero
+    risposta Esito
+chiudi contratto
+
+# ------------------------------------------------------------------ statistiche e registro
+contratto statistiche
+    percorso «/api/statistiche»
+    metodo «GET»
+    risposta Riepilogo
+chiudi contratto
+
+contratto registro
+    percorso «/api/registro»
+    metodo «GET»
+    risposta lista(VoceRegistro)
+chiudi contratto
+
+# ------------------------------------------------------------------ allegati
+contratto allegati
+    percorso «/api/allegati»
+    metodo «GET»
+    risposta lista(Allegato)
+chiudi contratto
+
+contratto elimina_allegato
+    percorso «/api/allegati/elimina»
+    metodo «POST»
+    richiesta id : intero
+    risposta Esito
+chiudi contratto

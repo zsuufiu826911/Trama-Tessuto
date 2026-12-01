@@ -1,0 +1,149 @@
+usa contratto «api.trama» come api
+
+tema chiaro
+    sfondo: «#f7f5f2»
+    superficie: «#ffffff»
+    testo: «#1c1917»
+    tenue: «#78716c»
+    bordo: «#e7e5e4»
+    primario: «#c2410c»
+    primario_testo: «#ffffff»
+    pericolo: «#b91c1c»
+    successo: «#15803d»
+    attenzione: «#b45309»
+    raggio: 12
+
+componente Bacheca
+    filo messaggi : lista(mappa) = []
+    filo stato : mappa = ()
+    filo testo : testo = «»
+    filo autore : testo = «ospite»
+    filo caricamento : logico = vero
+    filo errore : testo = «»
+
+    azione carica
+        prova
+            filo elenco_messaggi = esegui api.messaggi()
+            filo info = esegui api.stato()
+            aggiorna messaggi con elenco_messaggi
+            aggiorna stato con info
+            aggiorna errore con «»
+        riprendi problema
+            aggiorna errore con problema.messaggio
+        finalmente
+            aggiorna caricamento con falso
+
+    azione aggiorna_testo
+        aggiorna testo con evento.valore
+
+    azione aggiorna_autore
+        aggiorna autore con evento.valore
+
+    azione nuovo_evento
+        filo id = evento.dato.id ?? 0
+        se elenco.contiene(elenco.mappa(messaggi; con m → m.id); id)
+            restituisci
+        aggiorna messaggi con elenco.unito(messaggi; [evento.dato])
+
+    azione ascolta
+        esegui ponte.ascolta(«/api/eventi»; nuovo_evento)
+
+    azione invia
+        se testo = «»
+            aggiorna errore con «Scrivi un messaggio.»
+            restituisci
+        prova
+            filo nuovo = esegui api.invia_messaggio(testo: testo; autore: autore)
+            aggiorna messaggi con elenco.unito(messaggi; [nuovo])
+            aggiorna testo con «»
+            aggiorna errore con «»
+        riprendi problema
+            aggiorna errore con problema.messaggio
+
+    nascita
+        carica
+        ascolta
+
+    stile
+        radice
+            spazio: 16
+        .bacheca-testa
+            allinea: fine
+            giustifica: spazio_tra
+        .bacheca-titolo
+            dimensione: 26
+            peso: forte
+        .bacheca-sottotitolo
+            testo: @tenue
+            dimensione: 13
+        .bacheca-stato
+            spaziatura: 12 16
+            sfondo: @sfondo
+            raggio: 10
+            dimensione: 12
+            testo: @tenue
+        .bacheca-aggiunta
+            colonne: «1fr 180px auto»
+            spazio: 10
+            allinea: fine
+        .messaggio
+            spaziatura: 12 0
+            bordo_inferiore: 1 solido @bordo
+            spazio: 4
+        .messaggio-testo
+            dimensione: 14
+            interlinea: 1.55
+        .messaggio-meta
+            dimensione: 11
+            testo: @tenue
+        quando larghezza <= 760
+            .bacheca-aggiunta
+                colonne: 1fr
+
+    tessuto
+        colonna classe: «bacheca»
+            riga classe: «bacheca-testa»
+                colonna spazio: 4
+                    testo contenuto: «Bacheca del ponte» classe: «bacheca-titolo»
+                    testo contenuto: «Messaggi reali tra frontend Tessuto e servizio Trama.» classe: «bacheca-sottotitolo»
+                se stato.versione ?? «» <> «»
+                    testo contenuto: «{stato.servizio} v{stato.versione} · {stato.messaggi} messaggi» classe: «bacheca-stato»
+            se errore <> «»
+                Avviso tono: «pericolo»; titolo: «Errore»; testo: errore
+            griglia classe: «bacheca-aggiunta» colonne: «1fr 180px auto» spazio: 10
+                ingresso valore: testo; segnaposto: «Scrivi un messaggio…»; etichetta: «Messaggio»; cambiato: aggiorna_testo
+                ingresso valore: autore; segnaposto: «Il tuo nome»; etichetta: «Autore»; cambiato: aggiorna_autore
+                bottone tipo: «primario» premuto: invia
+                    icona nome: «upload»
+                    testo «Invia»
+            se caricamento
+                Caricamento testo: «Contatto il servizio Trama…»
+            altrimenti
+                Scheda titolo: «Messaggi»
+                    se elenco.vuoto(messaggi)
+                        StatoVuoto titolo: «Nessun messaggio»
+                    altrimenti
+                        per messaggio in elenco.invertito(messaggi) chiave: messaggio.id
+                            colonna classe: «messaggio»
+                                testo contenuto: messaggio.testo classe: «messaggio-testo»
+                                testo contenuto: «{messaggio.autore} · {messaggio.data_ora}» classe: «messaggio-meta»
+
+pagina Home
+    stile
+        radice
+            spaziatura: 30
+            minima_altezza: «100vh»
+            sfondo: @sfondo
+            massima_larghezza: «900px»
+            margine: «0 auto»
+
+    tessuto
+        colonna
+            Bacheca
+
+applicazione Ponte
+    titolo: «Ponte — Trama Tessuto»
+    tema: «chiaro»
+    percorso «/» pagina Home
+    altrimenti pagina Home
+chiudi applicazione

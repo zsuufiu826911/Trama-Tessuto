@@ -1,0 +1,174 @@
+# =============================================================================
+# Tessuto — componenti di navigazione
+# Menu, briciole di pane, linguette e passi.
+# =============================================================================
+
+componente MenuNavigazione
+    fili voci : lista(mappa) = [] ; attivo : testo = «» ; orientamento : testo = «orizzontale» ;
+         classe : testo = «»
+    evento naviga : testo
+
+    azione vai
+        emetti naviga con evento.valore
+
+    stile
+        radice
+            spazio: 4
+            avvolgimento: avvolgi
+        .voce-menu
+            spaziatura: 8 12
+            raggio: 8
+            dimensione: 13
+            bordo: 0
+            sfondo: trasparente
+            testo: @tenue
+        .voce-menu.attiva
+            sfondo: @sfondo
+            testo: @testo
+            peso: forte
+        .verticale
+            direzione: verticale
+            allinea: stira
+
+    tessuto
+        riga classe: «menu-navigazione {classe}» spazio: 4
+            se orientamento = «verticale»
+                colonna classe: «verticale» spazio: 3 larghezza: «100%»
+                    per voce in voci chiave: voce.percorso
+                        bottone tipo: «testo» classe: «voce-menu {se voce.percorso = attivo allora «attiva» altrimenti «»}»;
+                                premuto: vai; valore: voce.percorso
+                            se voce.icona <> nullo
+                                icona nome: voce.icona
+                            testo contenuto: voce.etichetta
+            altrimenti
+                per voce in voci chiave: voce.percorso
+                    bottone tipo: «testo» classe: «voce-menu {se voce.percorso = attivo allora «attiva» altrimenti «»}»;
+                            premuto: vai; valore: voce.percorso
+                        se voce.icona <> nullo
+                            icona nome: voce.icona
+                        testo contenuto: voce.etichetta
+
+componente Briciole
+    fili voci : lista(mappa) = [] ; corrente : testo = «» ; classe : testo = «»
+
+    stile
+        radice
+            allinea: centro
+            spazio: 7
+            dimensione: 12
+            testo: @tenue
+        .briciola
+            testo: @tenue
+        .briciola-corrente
+            testo: @testo
+            peso: medio
+        .separatore-briciola
+            testo: @tenue
+            opacita: 0,7
+
+    tessuto
+        riga classe: «briciole » · classe
+            per voce in voci chiave: voce.etichetta
+                se elenco.indice_di(voci; voce) > 0
+                    testo contenuto: «/» classe: «separatore-briciola»
+                collegamento a: voce.percorso; classe: «briciola»
+                    testo contenuto: voce.etichetta
+            se corrente <> «»
+                se non elenco.vuoto(voci)
+                    testo contenuto: «/» classe: «separatore-briciola»
+                testo contenuto: corrente classe: «briciola-corrente»
+
+componente Linguette
+    fili linguette : lista(mappa) = [] ; attiva : testo = «» ; classe : testo = «»
+    evento cambia : testo
+
+    azione seleziona
+        emetti cambia con evento.valore
+
+    stile
+        radice
+            bordo_inferiore: 1 solido @bordo
+            spazio: 2
+        .linguetta
+            bordo: 0
+            sfondo: trasparente
+            spaziatura: 9 14
+            dimensione: 13
+            testo: @tenue
+            bordo_inferiore: 2 solido trasparente
+            raggio: 0
+        .linguetta.attiva
+            testo: @testo
+            peso: forte
+            bordo_inferiore: 2 solido @primario
+
+    tessuto
+        riga classe: «linguette » · classe
+            per voce in linguette chiave: voce.valore
+                bottone tipo: «testo» classe: «linguetta {se voce.valore = attiva allora «attiva» altrimenti «»}»;
+                        premuto: seleziona; valore: voce.valore
+                    testo contenuto: voce.etichetta
+
+componente Passi
+    fili passi : lista(mappa) = [] ; corrente : intero = 1 ; classe : testo = «»
+
+    stile
+        radice
+            spazio: 10
+            avvolgimento: avvolgi
+        .passo
+            allinea: centro
+            spazio: 8
+            dimensione: 12
+            testo: @tenue
+        .passo-numero
+            larghezza: 24
+            altezza: 24
+            raggio: 999
+            allinea: centro
+            giustifica: centro
+            bordo: 1 solido @bordo
+            dimensione: 11
+            peso: forte
+        .passo.attivo
+            testo: @testo
+            peso: forte
+        .passo.attivo .passo-numero
+            sfondo: @primario
+            testo: @primario_testo
+            bordo: 1 solido @primario
+        .passo.completato .passo-numero
+            sfondo: @successo
+            testo: @primario_testo
+            bordo: 1 solido @successo
+        .passo-linea
+            larghezza: 26
+            bordo_superiore: 1 solido @bordo
+
+    tessuto
+        riga classe: «passi » · classe
+            per passo in passi chiave: passo.numero
+                se passo.numero > 1
+                    riquadro classe: «passo-linea»
+                riga classe: «passo {se passo.numero = corrente allora «attivo» altrimenti se passo.numero < corrente allora «completato» altrimenti «»}»
+                    riquadro classe: «passo-numero»
+                        se passo.numero < corrente
+                            icona nome: «spunta»
+                        altrimenti
+                            testo contenuto: numero.formatta(passo.numero; 0)
+                    testo contenuto: passo.etichetta
+
+componente CollegamentoNavigazione
+    fili etichetta : testo = «» ; a : testo = «/» ; icona_nome : testo = «» ; classe : testo = «»
+
+    stile
+        radice
+            allinea: centro
+            spazio: 8
+            dimensione: 13
+
+    tessuto
+        collegamento a: a; classe: «collegamento-navigazione » · classe
+            se icona_nome <> «»
+                icona nome: icona_nome
+            testo contenuto: etichetta

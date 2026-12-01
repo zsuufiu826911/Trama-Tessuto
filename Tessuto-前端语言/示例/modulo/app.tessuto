@@ -1,0 +1,164 @@
+tema chiaro
+    sfondo: «#f8fafc»
+    superficie: «#ffffff»
+    testo: «#0f172a»
+    tenue: «#64748b»
+    bordo: «#e2e8f0»
+    primario: «#0f766e»
+    primario_testo: «#ffffff»
+    pericolo: «#b91c1c»
+    successo: «#15803d»
+    attenzione: «#b45309»
+    raggio: 12
+
+componente ModuloIscrizione
+    filo nome : testo = «»
+    filo email : testo = «»
+    filo eta : decimale = 18
+    filo ruolo : testo = «studente»
+    filo note : testo = «»
+    filo privacy : logico = falso
+    filo newsletter : logico = vero
+    filo inviato : logico = falso
+    filo errori : mappa = ()
+    filo messaggio : testo = «»
+
+    nodo email_valida : logico
+        intreccia testo.contiene(email; «@») e testo.contiene(email; «.»)
+
+    nodo completezza : intero
+        intreccia (se nome <> «» allora 25 altrimenti 0) + (se email_valida allora 25 altrimenti 0) + (se eta >= 18 allora 25 altrimenti 0) + (se privacy allora 25 altrimenti 0)
+
+    azione aggiorna_nome
+        aggiorna nome con evento.valore
+
+    azione aggiorna_email
+        aggiorna email con evento.valore
+
+    azione aggiorna_eta
+        aggiorna eta con evento.valore
+
+    azione aggiorna_ruolo
+        aggiorna ruolo con evento.valore
+
+    azione aggiorna_note
+        aggiorna note con evento.valore
+
+    azione aggiorna_privacy
+        aggiorna privacy con evento.valore
+
+    azione aggiorna_newsletter
+        aggiorna newsletter con evento.valore
+
+    azione invia
+        aggiorna errori con ()
+        se nome = «»
+            aggiorna messaggio con «Inserisci il nome.»
+            restituisci
+        altrimenti se non email_valida
+            aggiorna messaggio con «Inserisci un indirizzo email valido.»
+            restituisci
+        altrimenti se eta < 18
+            aggiorna messaggio con «Devi avere almeno 18 anni.»
+            restituisci
+        altrimenti se non privacy
+            aggiorna messaggio con «Accetta l'informativa sulla privacy.»
+            restituisci
+        aggiorna messaggio con «»
+        aggiorna inviato con vero
+
+    azione ricomincia
+        aggiorna inviato con falso
+        aggiorna nome con «»
+        aggiorna email con «»
+        aggiorna eta con 18
+        aggiorna ruolo con «studente»
+        aggiorna note con «»
+        aggiorna privacy con falso
+        aggiorna newsletter con vero
+        aggiorna messaggio con «»
+
+    stile
+        radice
+            larghezza: «760px»
+            massima_larghezza: «100%»
+            sfondo: @superficie
+            bordo: 1 solido @bordo
+            raggio: @raggio
+            spaziatura: 30
+            spazio: 18
+            ombra: 0 20 50 «#0f172a12»
+        .modulo-intestazione
+            spazio: 4
+        .modulo-titolo
+            dimensione: 26
+            peso: forte
+        .modulo-sottotitolo
+            testo: @tenue
+            dimensione: 13
+            interlinea: 1.55
+        .modulo-griglia
+            colonne: 1fr 1fr
+            spazio: 14
+        .modulo-riepilogo
+            sfondo: @sfondo
+            raggio: 10
+            spaziatura: 18
+            spazio: 6
+        .riepilogo-titolo
+            dimensione: 16
+            peso: forte
+        .riepilogo-riga
+            testo: @tenue
+            dimensione: 13
+        quando larghezza <= 720
+            .modulo-griglia
+                colonne: 1fr
+
+    tessuto
+        colonna classe: «modulo-iscrizione»
+            se inviato
+                colonna classe: «modulo-riepilogo» spazio: 8
+                    riga allinea: centro spazio: 10
+                        icona nome: «successo»; dimensione: 26
+                        testo contenuto: «Iscrizione registrata» classe: «riepilogo-titolo»
+                    testo contenuto: «{nome} · {email} · {ruolo} · {eta} anni» classe: «riepilogo-riga»
+                    testo contenuto: «Newsletter: {se newsletter allora «sì» altrimenti «no»}» classe: «riepilogo-riga»
+                    se note <> «»
+                        testo contenuto: «Note: {note}» classe: «riepilogo-riga»
+                    bottone tipo: «secondario» premuto: ricomincia
+                        testo «Compila di nuovo»
+            altrimenti
+                colonna spazio: 4
+                    testo contenuto: «Modulo dinamico» classe: «modulo-titolo»
+                    testo contenuto: «Validazione, campi condizionali e stato locale interamente in Tessuto.» classe: «modulo-sottotitolo»
+                se messaggio <> «»
+                    Avviso tono: «pericolo»; titolo: «Controlla i dati»; testo: messaggio
+                colonna spazio: 14
+                    CampoTesto etichetta: «Nome completo»; valore: nome; obbligatorio: vero; segnaposto: «Ada Lovelace»; cambiato: aggiorna_nome
+                    CampoTesto etichetta: «Email»; valore: email; tipo: «email»; obbligatorio: vero; segnaposto: «ada@example.com»; cambiato: aggiorna_email; errore: se email <> «» e non email_valida allora «Formato non valido» altrimenti «»
+                    griglia classe: «modulo-griglia» colonne: 2 spazio: 14
+                        CampoNumero etichetta: «Età»; valore: eta; minimo: 14; massimo: 120; cambiato: aggiorna_eta
+                        CampoSelezione etichetta: «Ruolo»; valore: ruolo; opzioni: [(valore: «studente»; etichetta: «Studente»); (valore: «professionista»; etichetta: «Professionista»); (valore: «ricercatore»; etichetta: «Ricercatore»)]; cambiato: aggiorna_ruolo
+                    CampoAreaTesto etichetta: «Note»; valore: note; righe: 3; segnaposto: «Raccontaci cosa ti interessa…»; cambiato: aggiorna_note
+                    CampoCasella etichetta: «Accetto l'informativa sulla privacy»; valore: privacy; cambiato: aggiorna_privacy
+                    CampoInterruttore etichetta: «Desidero ricevere la newsletter»; valore: newsletter; cambiato: aggiorna_newsletter
+                    BarraProgresso etichetta: «Completezza del modulo»; valore: completezza; massimo: 100
+                    BarraAzioni
+                        bottone tipo: «secondario» premuto: ricomincia
+                            testo «Reimposta»
+                        bottone tipo: «primario» premuto: invia
+                            icona nome: «spunta»
+                            testo «Invia iscrizione»
+
+pagina Home
+    tessuto
+        colonna allinea: centro spaziatura: 28 minima_altezza: «100vh» sfondo: @sfondo
+            ModuloIscrizione
+
+applicazione Modulo
+    titolo: «Modulo dinamico — Trama Tessuto»
+    tema: «chiaro»
+    percorso «/» pagina Home
+    altrimenti pagina Home
+chiudi applicazione

@@ -1,0 +1,346 @@
+# =============================================================================
+# Tessuto — componenti di feedback
+# Avvisi, finestre modali, conferme, notifiche, caricamenti e stati vuoti.
+# =============================================================================
+
+componente Avviso
+    fili titolo : testo = «» ; testo : testo = «» ; tono : testo = «neutro» ;
+         chiudibile : logico = falso ; classe : testo = «»
+    evento chiudi
+
+    azione richiedi_chiusura
+        emetti chiudi
+
+    stile
+        radice
+            bordo: 1 solido @bordo
+            raggio: @raggio
+            spaziatura: 14 16
+            spazio: 4
+            sfondo: @superficie
+            direzione: verticale
+        .tono-primario
+            bordo: 1 solido @primario
+        .tono-successo
+            bordo: 1 solido @successo
+        .tono-pericolo
+            bordo: 1 solido @pericolo
+        .tono-attenzione
+            bordo: 1 solido @attenzione
+        .avviso-titolo
+            peso: forte
+            dimensione: 14
+        .avviso-testo
+            testo: @tenue
+            dimensione: 13
+            interlinea: 1,55
+        .avviso-chiudi
+            posizione: assoluto
+            alto: 8
+            destra: 8
+
+    tessuto
+        riquadro classe: «avviso tono-{tono} {classe}» posizione: relativo; ruolo: «alert»
+            se titolo <> «»
+                testo contenuto: titolo classe: «avviso-titolo»
+            se testo <> «»
+                testo contenuto: testo classe: «avviso-testo»
+            incavo
+            se chiudibile
+                bottone tipo: «testo» classe: «avviso-chiudi» premuto: richiedi_chiusura; descrizione_accessibile: «Chiudi avviso»
+                    icona nome: «chiudi»
+
+componente Modale
+    fili aperto : logico = falso ; titolo : testo = «» ; larghezza : testo = «560px» ;
+         classe : testo = «»
+    evento chiudi
+
+    azione richiedi_chiusura
+        emetti chiudi
+
+    tessuto
+        finestra aperto: aperto; titolo: titolo; larghezza: larghezza; classe: classe;
+                 chiudi: richiedi_chiusura
+            incavo
+
+componente Conferma
+    fili aperto : logico = falso ; titolo : testo = «Conferma» ; messaggio : testo = «» ;
+         testo_conferma : testo = «Conferma» ; testo_annulla : testo = «Annulla» ;
+         tono : testo = «pericolo» ; classe : testo = «»
+    evento confermato
+    evento annullato
+
+    azione conferma
+        emetti confermato
+
+    azione annulla
+        emetti annullato
+
+    stile
+        .conferma-messaggio
+            testo: @tenue
+            dimensione: 14
+            interlinea: 1,6
+            margine: 0 0 8 0
+
+    tessuto
+        Modale aperto: aperto; titolo: titolo; classe: classe; chiudi: annulla
+            colonna spazio: 18
+                testo contenuto: messaggio classe: «conferma-messaggio»
+                riga giustifica: fine spazio: 10
+                    bottone tipo: «secondario» premuto: annulla
+                        testo contenuto: testo_annulla
+                    bottone tipo: tono premuto: conferma
+                        testo contenuto: testo_conferma
+
+componente Notifica
+    fili visibile : logico = falso ; testo : testo = «» ; tono : testo = «successo» ;
+         classe : testo = «»
+    evento chiudi
+
+    azione chiudi_notifica
+        emetti chiudi
+
+    stile
+        radice
+            posizione: fisso
+            basso: 24
+            destra: 24
+            z_ordine: 80
+            massima_larghezza: «380px»
+            ombra: 0 12 32 «#0f172a26»
+            bordo: 1 solido @bordo
+            raggio: @raggio
+            spaziatura: 13 16
+            sfondo: @superficie
+            direzione: verticale
+            spazio: 6
+        .notifica-tono
+            dimensione: 11
+            trasformazione_testo: maiuscolo
+            spaziatura_caratteri: 0,08
+            peso: forte
+        .tono-successo
+            testo: @successo
+        .tono-pericolo
+            testo: @pericolo
+        .tono-attenzione
+            testo: @attenzione
+        .tono-neutro
+            testo: @tenue
+        .notifica-testo
+            dimensione: 14
+
+    tessuto
+        se visibile
+            riquadro classe: «notifica {classe}»; ruolo: «status»
+                riga giustifica: spazio_tra allinea: centro
+                    testo contenuto: tono classe: «notifica-tono tono-{tono}»
+                    bottone tipo: «testo» premuto: chiudi_notifica; descrizione_accessibile: «Chiudi notifica»
+                        icona nome: «chiudi»
+                testo contenuto: testo classe: «notifica-testo»
+
+componente Caricamento
+    fili testo : testo = «Caricamento…» ; classe : testo = «»
+
+    stile
+        radice
+            allinea: centro
+            giustifica: centro
+            spazio: 10
+            spaziatura: 24
+            testo: @tenue
+            dimensione: 13
+        .caricamento-punto
+            larghezza: 10
+            altezza: 10
+            raggio: 999
+            sfondo: @primario
+            animazione: pulsazione 900ms lineare infinita
+        .caricamento-punto.secondo
+            animazione: pulsazione 900ms lineare 150ms infinita
+        .caricamento-punto.terzo
+            animazione: pulsazione 900ms lineare 300ms infinita
+        animazione pulsazione
+            da
+                opacita: 0,35
+                trasformazione: scala
+            a
+                opacita: 1
+                trasformazione: nessuna
+
+    tessuto
+        riga classe: «caricamento » · classe; ruolo: «status»
+            riquadro classe: «caricamento-punto»
+            riquadro classe: «caricamento-punto secondo»
+            riquadro classe: «caricamento-punto terzo»
+            testo contenuto: testo
+
+componente StatoVuoto
+    fili titolo : testo = «Nessun dato» ; messaggio : testo = «» ; icona_nome : testo = «elenco» ;
+         classe : testo = «»
+
+    stile
+        radice
+            allinea: centro
+            giustifica: centro
+            spaziatura: 36 20
+            spazio: 8
+            testo: @tenue
+            bordo: 1 tratteggiato @bordo
+            raggio: @raggio
+            direzione: verticale
+        .stato-vuoto-icona
+            dimensione: 28
+        .stato-vuoto-titolo
+            dimensione: 15
+            peso: forte
+            testo: @testo
+        .stato-vuoto-messaggio
+            dimensione: 13
+            interlinea: 1,55
+
+    tessuto
+        colonna classe: «stato-vuoto » · classe
+            icona nome: icona_nome; dimensione: 28; classe: «stato-vuoto-icona»
+            testo contenuto: titolo classe: «stato-vuoto-titolo»
+            se messaggio <> «»
+                testo contenuto: messaggio classe: «stato-vuoto-messaggio»
+            incavo
+
+componente StatoErrore
+    fili titolo : testo = «Qualcosa è andato storto» ; messaggio : testo = «» ;
+         dettaglio : testo = «» ; classe : testo = «»
+    evento riprova
+
+    azione richiedi_riprova
+        emetti riprova
+
+    stile
+        radice
+            allinea: centro
+            spaziatura: 32 20
+            spazio: 8
+            bordo: 1 solido @pericolo
+            raggio: @raggio
+            sfondo: @superficie
+            direzione: verticale
+        .stato-errore-titolo
+            dimensione: 16
+            peso: forte
+            testo: @pericolo
+        .stato-errore-messaggio
+            dimensione: 13
+            testo: @tenue
+        .stato-errore-dettaglio
+            dimensione: 12
+            testo: @tenue
+            sfondo: @sfondo
+            spaziatura: 10
+            raggio: 8
+            massima_larghezza: «560px»
+
+    tessuto
+        colonna classe: «stato-errore » · classe; ruolo: «alert»
+            testo contenuto: titolo classe: «stato-errore-titolo»
+            se messaggio <> «»
+                testo contenuto: messaggio classe: «stato-errore-messaggio»
+            se dettaglio <> «»
+                testo contenuto: dettaglio classe: «stato-errore-dettaglio»
+            bottone tipo: «secondario» premuto: richiedi_riprova
+                testo «Riprova»
+
+componente Suggerimento
+    fili testo : testo = «» ; suggerimento : testo = «» ; classe : testo = «»
+
+    stile
+        radice
+            bordo_inferiore: 1 tratteggiato @tenue
+            cursore: mano
+
+    tessuto
+        testo contenuto: testo classe: «suggerimento » · classe; titolo: suggerimento
+
+componente Fisarmonica
+    fili titolo : testo = «» ; aperto_iniziale : logico = falso ; classe : testo = «»
+    filo aperto : logico = aperto_iniziale
+
+    azione alterna
+        aggiorna aperto con non aperto
+
+    stile
+        radice
+            bordo: 1 solido @bordo
+            raggio: @raggio
+            sfondo: @superficie
+        .fisarmonica-testa
+            allinea: centro
+            giustifica: spazio_tra
+            spaziatura: 13 16
+            larghezza: 100%
+            bordo: 0
+            sfondo: trasparente
+            testo: @testo
+            peso: forte
+            dimensione: 14
+            cursore: mano
+            allineamento_testo: sinistra
+        .fisarmonica-corpo
+            spaziatura: 0 16 16
+            bordo_superiore: 1 solido @bordo
+
+    tessuto
+        colonna classe: «fisarmonica » · classe
+            bottone tipo: «testo» classe: «fisarmonica-testa» premuto: alterna
+                testo contenuto: titolo
+                icona nome: (se aperto allora «freccia_su» altrimenti «freccia_giu»)
+            se aperto
+                riquadro classe: «fisarmonica-corpo»
+                    incavo
+
+componente EtichettaStato
+    fili testo : testo = «» ; tono : testo = «neutro» ; punto : logico = vero ; classe : testo = «»
+
+    stile
+        radice
+            allinea: centro
+            spazio: 6
+            dimensione: 12
+            peso: medio
+        .punto
+            larghezza: 7
+            altezza: 7
+            raggio: 999
+            sfondo: @tenue
+        .tono-successo
+            testo: @successo
+        .tono-successo .punto
+            sfondo: @successo
+        .tono-pericolo
+            testo: @pericolo
+        .tono-pericolo .punto
+            sfondo: @pericolo
+        .tono-attenzione
+            testo: @attenzione
+        .tono-attenzione .punto
+            sfondo: @attenzione
+
+    tessuto
+        riga classe: «etichetta-stato tono-{tono} {classe}»
+            se punto
+                riquadro classe: «punto»
+            testo contenuto: testo
+
+
+componente Cassetto
+    fili aperto : logico = falso ; titolo : testo = «» ; larghezza : testo = «380px» ;
+         classe : testo = «»
+    evento chiudi
+
+    azione richiedi_chiusura
+        emetti chiudi
+
+    tessuto
+        finestra aperto: aperto; titolo: titolo; larghezza: larghezza; lato: «destra»;
+                 classe: classe; chiudi: richiedi_chiusura
+            incavo

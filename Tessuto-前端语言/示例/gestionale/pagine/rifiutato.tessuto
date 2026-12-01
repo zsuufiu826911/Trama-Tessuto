@@ -1,0 +1,12 @@
+usa «componenti/guscio.tessuto» di {Guscio}
+
+pagina Rifiutato
+    tessuto
+        Guscio titolo: «Accesso non autorizzato»; sottotitolo: «Questa sezione richiede privilegi di amministratore»; attivo: «»
+            Scheda
+                colonna spazio: 14 allinea: centro
+                    icona nome: «blocco»; dimensione: 44
+                    testo contenuto: «Non hai i permessi per aprire questa pagina.» classe: «rifiutato-testo»
+                    testo contenuto: "Il ruolo «{Sessione.ruolo}» può consultare record e allegati, ma non gestire gli utenti." classe: «rifiutato-dettaglio»
+                    collegamento a: «/dashboard»
+                        testo «Torna alla dashboard»

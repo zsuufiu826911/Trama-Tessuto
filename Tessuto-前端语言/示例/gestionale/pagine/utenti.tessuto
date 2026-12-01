@@ -1,0 +1,137 @@
+usa contratto «servizi/api.trama» come api
+usa «componenti/guscio.tessuto» di {Guscio}
+
+pagina Utenti
+    filo utenti : lista(mappa) = []
+    filo caricamento : logico = vero
+    filo errore : testo = «»
+    filo messaggio : testo = «»
+    filo modale_nuovo : logico = falso
+    filo selezionato : mappa = ()
+    filo ruolo_scelto : testo = «operatore»
+    filo nome_utente : testo = «»
+    filo nome : testo = «»
+    filo password : testo = «»
+    filo ruolo_nuovo : testo = «operatore»
+    filo conferma_elimina : logico = falso
+    filo id_elimina : intero = 0
+
+    azione carica
+        aggiorna caricamento con vero
+        prova
+            filo righe = esegui api.utenti()
+            aggiorna utenti con righe
+            aggiorna errore con «»
+        riprendi problema
+            aggiorna errore con problema.messaggio
+        finalmente
+            aggiorna caricamento con falso
+
+    azione apri_nuovo
+        aggiorna nome_utente con «»
+        aggiorna nome con «»
+        aggiorna password con «»
+        aggiorna ruolo_nuovo con «operatore»
+        aggiorna modale_nuovo con vero
+
+    azione chiudi_nuovo
+        aggiorna modale_nuovo con falso
+
+    azione aggiorna_nome_utente
+        aggiorna nome_utente con evento.valore
+
+    azione aggiorna_nome
+        aggiorna nome con evento.valore
+
+    azione aggiorna_password
+        aggiorna password con evento.valore
+
+    azione aggiorna_ruolo_nuovo
+        aggiorna ruolo_nuovo con evento.valore
+
+    azione crea
+        prova
+            filo esito = esegui api.crea_utente(nome_utente: nome_utente; nome: nome; password: password; ruolo: ruolo_nuovo)
+            aggiorna messaggio con esito.messaggio
+            aggiorna modale_nuovo con falso
+            carica
+        riprendi problema
+            aggiorna errore con problema.messaggio
+
+    azione seleziona
+        aggiorna selezionato con evento.dato
+        aggiorna ruolo_scelto con evento.dato.ruolo ?? «operatore»
+
+    azione aggiorna_ruolo_scelto
+        aggiorna ruolo_scelto con evento.valore
+
+    azione salva_ruolo
+        se selezionato.id ?? 0 = 0
+            restituisci
+        prova
+            filo esito = esegui api.cambia_ruolo(id: selezionato.id; ruolo: ruolo_scelto)
+            aggiorna messaggio con esito.messaggio
+            carica
+        riprendi problema
+            aggiorna errore con problema.messaggio
+
+    azione apri_elimina
+        aggiorna id_elimina con selezionato.id ?? 0
+        aggiorna conferma_elimina con vero
+
+    azione chiudi_conferma
+        aggiorna conferma_elimina con falso
+
+    azione elimina
+        prova
+            filo esito = esegui api.elimina_utente(id: id_elimina)
+            aggiorna messaggio con esito.messaggio
+            aggiorna selezionato con ()
+            aggiorna conferma_elimina con falso
+            carica
+        riprendi problema
+            aggiorna errore con problema.messaggio
+            aggiorna conferma_elimina con falso
+
+    azione pulisci_messaggio
+        aggiorna messaggio con «»
+
+    nascita
+        carica
+
+    tessuto
+        Guscio titolo: «Utenti»; sottotitolo: «Gestione di account, ruoli e accessi»; attivo: «/utenti»
+            colonna spazio: 16
+                se errore <> «»
+                    Avviso tono: «pericolo»; titolo: «Operazione non riuscita»; testo: errore; chiudibile: falso
+                IntestazionePagina titolo: «Account del gestionale»; sottotitolo: «{elenco.lunghezza(utenti)} utenti registrati»
+                    bottone tipo: «primario» premuto: apri_nuovo
+                        icona nome: «piu»
+                        testo «Nuovo utente»
+                se caricamento
+                    Caricamento testo: «Carico utenti…»
+                altrimenti
+                    TabellaDati colonne: [(titolo: «Utente»; campo: «nome_utente»); (titolo: «Nome»; campo: «nome»); (titolo: «Ruolo»; campo: «ruolo»)]; righe: utenti; selezionabile: vero; selezionato: seleziona
+                    se selezionato.id ?? 0 <> 0
+                        Scheda titolo: «Modifica utente»; descrizione: selezionato.nome_utente
+                            griglia colonne: 2 spazio: 14
+                                CampoSelezione etichetta: «Ruolo»; valore: ruolo_scelto; opzioni: [(valore: «amministratore»; etichetta: «Amministratore»); (valore: «operatore»; etichetta: «Operatore»)]; cambiato: aggiorna_ruolo_scelto
+                                BarraAzioni
+                                    bottone tipo: «secondario» premuto: apri_elimina
+                                        icona nome: «cestino»
+                                        testo «Elimina»
+                                    bottone tipo: «primario» premuto: salva_ruolo
+                                        testo «Salva ruolo»
+                Notifica visibile: messaggio <> «»; testo: messaggio; tono: «successo»; chiudi: pulisci_messaggio
+                Modale aperto: modale_nuovo; titolo: «Nuovo utente»; chiudi: chiudi_nuovo
+                    colonna spazio: 14
+                        CampoTesto etichetta: «Nome utente»; valore: nome_utente; obbligatorio: vero; cambiato: aggiorna_nome_utente
+                        CampoTesto etichetta: «Nome completo»; valore: nome; obbligatorio: vero; cambiato: aggiorna_nome
+                        CampoPassword etichetta: «Password»; valore: password; obbligatorio: vero; cambiato: aggiorna_password
+                        CampoSelezione etichetta: «Ruolo»; valore: ruolo_nuovo; opzioni: [(valore: «amministratore»; etichetta: «Amministratore»); (valore: «operatore»; etichetta: «Operatore»)]; cambiato: aggiorna_ruolo_nuovo
+                        BarraAzioni
+                            bottone tipo: «secondario» premuto: chiudi_nuovo
+                                testo «Annulla»
+                            bottone tipo: «primario» premuto: crea
+                                testo «Crea utente»
+                Conferma aperto: conferma_elimina; titolo: «Eliminare l'utente?»; messaggio: «L'account selezionato verrà rimosso. L'operazione è registrata.»; testo_conferma: «Elimina»; annullato: chiudi_conferma; confermato: elimina

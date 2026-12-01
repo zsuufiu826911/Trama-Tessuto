@@ -1,0 +1,64 @@
+# =============================================================================
+# Tessuto — grafici
+# Involucri dichiarativi del primitivo SVG «grafico».
+# =============================================================================
+
+componente GraficoLinee
+    fili dati : lista(mappa) = [] ; x : testo = «etichetta» ; y : testo = «valore» ;
+         titolo : testo = «» ; altezza : testo = «280px» ; classe : testo = «»
+    evento selezionato : mappa
+
+    azione inoltra
+        emetti selezionato con evento.dato
+
+    tessuto
+        grafico tipo: «linea»; dati: dati; x: x; y: y; titolo: titolo; altezza: altezza;
+                classe: classe; selezionato: inoltra; legenda: vero; griglia: vero
+
+componente GraficoBarre
+    fili dati : lista(mappa) = [] ; x : testo = «etichetta» ; y : testo = «valore» ;
+         titolo : testo = «» ; altezza : testo = «280px» ; classe : testo = «»
+    evento selezionato : mappa
+
+    azione inoltra
+        emetti selezionato con evento.dato
+
+    tessuto
+        grafico tipo: «barre»; dati: dati; x: x; y: y; titolo: titolo; altezza: altezza;
+                classe: classe; selezionato: inoltra; legenda: vero; griglia: vero
+
+componente GraficoArea
+    fili dati : lista(mappa) = [] ; x : testo = «etichetta» ; y : testo = «valore» ;
+         titolo : testo = «» ; altezza : testo = «280px» ; classe : testo = «»
+    evento selezionato : mappa
+
+    azione inoltra
+        emetti selezionato con evento.dato
+
+    tessuto
+        grafico tipo: «area»; dati: dati; x: x; y: y; titolo: titolo; altezza: altezza;
+                classe: classe; selezionato: inoltra; legenda: vero; griglia: vero
+
+componente GraficoPunti
+    fili dati : lista(mappa) = [] ; x : testo = «etichetta» ; y : testo = «valore» ;
+         titolo : testo = «» ; altezza : testo = «280px» ; classe : testo = «»
+    evento selezionato : mappa
+
+    azione inoltra
+        emetti selezionato con evento.dato
+
+    tessuto
+        grafico tipo: «punti»; dati: dati; x: x; y: y; titolo: titolo; altezza: altezza;
+                classe: classe; selezionato: inoltra; legenda: vero; griglia: vero
+
+componente GraficoTorta
+    fili dati : lista(mappa) = [] ; x : testo = «etichetta» ; y : testo = «valore» ;
+         titolo : testo = «» ; altezza : testo = «280px» ; classe : testo = «»
+    evento selezionato : mappa
+
+    azione inoltra
+        emetti selezionato con evento.dato
+
+    tessuto
+        grafico tipo: «torta»; dati: dati; x: x; y: y; titolo: titolo; altezza: altezza;
+                classe: classe; selezionato: inoltra; legenda: vero

@@ -1,0 +1,27 @@
+usa «componenti.tessuto» di {Testata}
+
+pagina Contatti
+    filo messaggio : testo = «»
+    filo inviato : logico = falso
+
+    azione invia
+        aggiorna inviato con vero
+        aggiorna messaggio con «Grazie, ti ricontatteremo.»
+
+    tessuto
+        colonna
+            Testata attivo: «/contatti»
+            colonna spaziatura: 48 massima_larghezza: «900px» margine: «0 auto» spazio: 18
+                Etichetta testo: «Contatti»; tono: «attenzione»
+                Titolo testo: «Parliamo del tuo progetto»; livello: 1
+                se inviato
+                    Avviso tono: «successo»; titolo: «Messaggio inviato»; testo: messaggio
+                altrimenti
+                    Scheda
+                        colonna spazio: 14
+                            CampoTesto etichetta: «Email»; segnaposto: «nome@example.com»
+                            CampoAreaTesto etichetta: «Messaggio»; righe: 4
+                            BarraAzioni
+                                bottone tipo: «primario» premuto: invia
+                                    testo «Invia»
+                    Suggerimento testo: «I percorsi sono gestiti dal router Tessuto.»; suggerimento: «Router nativo»

@@ -1,0 +1,123 @@
+tema chiaro
+    sfondo: «#0b1020»
+    superficie: «#131a2e»
+    testo: «#e6edf8»
+    tenue: «#93a4bd»
+    bordo: «#26324d»
+    primario: «#38bdf8»
+    primario_testo: «#062033»
+    pericolo: «#fb7185»
+    successo: «#34d399»
+    attenzione: «#fbbf24»
+    raggio: 14
+
+componente Cruscotto
+    filo periodo : testo = «anno»
+    filo selezionato : mappa = ()
+
+    filo dati_mensili : lista(mappa) = [
+        (mese: «Gen»; vendite: 42; costi: 28; utenti: 120);
+        (mese: «Feb»; vendite: 55; costi: 31; utenti: 138);
+        (mese: «Mar»; vendite: 48; costi: 30; utenti: 155);
+        (mese: «Apr»; vendite: 71; costi: 36; utenti: 172);
+        (mese: «Mag»; vendite: 66; costi: 38; utenti: 190);
+        (mese: «Giu»; vendite: 84; costi: 41; utenti: 214);
+        (mese: «Lug»; vendite: 78; costi: 39; utenti: 228);
+        (mese: «Ago»; vendite: 92; costi: 44; utenti: 246)
+    ]
+
+    filo canali : lista(mappa) = [
+        (canale: «Organico»; valore: 46);
+        (canale: «Referral»; valore: 24);
+        (canale: «Social»; valore: 18);
+        (canale: «Email»; valore: 12)
+    ]
+
+    nodo totale_vendite : decimale
+        intreccia elenco.somma(elenco.mappa(dati_mensili; con r → r.vendite))
+
+    nodo totale_costi : decimale
+        intreccia elenco.somma(elenco.mappa(dati_mensili; con r → r.costi))
+
+    nodo margine : decimale
+        intreccia totale_vendite - totale_costi
+
+    nodo utenti_finali : intero
+        intreccia elenco.ultimo(dati_mensili).utenti
+
+    azione cambia_periodo
+        aggiorna periodo con evento.valore
+
+    azione seleziona
+        aggiorna selezionato con evento.dato
+
+    stile
+        radice
+            spazio: 16
+        .cruscotto-testa
+            allinea: centro
+            giustifica: spazio_tra
+        .periodo
+            spazio: 4
+        .dettaglio
+            sfondo: @superficie
+            bordo: 1 solido @primario
+            raggio: @raggio
+            spaziatura: 16
+        .dettaglio-titolo
+            peso: forte
+            dimensione: 15
+        .dettaglio-testo
+            testo: @tenue
+            dimensione: 13
+
+    tessuto
+        colonna classe: «cruscotto» spazio: 16
+            riga classe: «cruscotto-testa»
+                colonna spazio: 4
+                    testo contenuto: «Osservatorio commerciale» classe: «dettaglio-titolo»
+                    testo contenuto: «Serie storiche, canali e margini in grafici SVG nativi.» classe: «dettaglio-testo»
+                riga classe: «periodo»
+                    bottone tipo: (se periodo = «anno» allora «primario» altrimenti «secondario»); premuto: cambia_periodo; valore: «anno»
+                        testo «Anno»
+                    bottone tipo: (se periodo = «trimestre» allora «primario» altrimenti «secondario»); premuto: cambia_periodo; valore: «trimestre»
+                        testo «Trimestre»
+            griglia colonne: 4 spazio: 12
+                Statistica etichetta: «Vendite»; valore: testo(totale_vendite); variazione: «+18% sul periodo»; tono: «successo»; icona_nome: «grafico»
+                Statistica etichetta: «Costi»; valore: testo(totale_costi); variazione: «+6% sul periodo»; tono: «pericolo»; icona_nome: «meno»
+                Statistica etichetta: «Margine»; valore: testo(margine); variazione: «Margine operativo»; icona_nome: «attivita»
+                Statistica etichetta: «Utenti»; valore: testo(utenti_finali); variazione: «+12% mese su mese»; tono: «successo»; icona_nome: «utenti»
+            griglia colonne: 2 spazio: 14
+                Scheda titolo: «Andamento vendite e costi»
+                    GraficoLinee dati: dati_mensili; x: «mese»; y: «vendite»; altezza: «280px»
+                    GraficoArea dati: dati_mensili; x: «mese»; y: «costi»; altezza: «200px»
+                Scheda titolo: «Canali di acquisizione»
+                    GraficoTorta dati: canali; x: «canale»; y: «valore»; altezza: «260px»
+                    GraficoBarre dati: canali; x: «canale»; y: «valore»; altezza: «220px»
+            se selezionato.mese ?? «» <> «»
+                riquadro classe: «dettaglio»
+                    colonna spazio: 4
+                        testo contenuto: «Dettaglio {selezionato.mese}» classe: «dettaglio-titolo»
+                        testo contenuto: «Vendite {selezionato.vendite} · Costi {selezionato.costi} · Utenti {selezionato.utenti}» classe: «dettaglio-testo»
+            Scheda titolo: «Dati mensili»; descrizione: «Clicca una riga o un punto del grafico per vedere il dettaglio.»
+                TabellaDati colonne: [(titolo: «Mese»; campo: «mese»); (titolo: «Vendite»; campo: «vendite»); (titolo: «Costi»; campo: «costi»); (titolo: «Utenti»; campo: «utenti»)]; righe: dati_mensili; selezionabile: vero; selezionato: seleziona
+
+pagina Home
+    stile
+        radice
+            spaziatura: 32
+            minima_altezza: «100vh»
+            sfondo: @sfondo
+            massima_larghezza: «1200px»
+            margine: «0 auto»
+
+    tessuto
+        colonna
+            Cruscotto
+
+applicazione Statistiche
+    titolo: «Statistiche — Trama Tessuto»
+    tema: «chiaro»
+    percorso «/» pagina Home
+    altrimenti pagina Home
+chiudi applicazione

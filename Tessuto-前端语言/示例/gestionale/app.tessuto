@@ -1,0 +1,58 @@
+# =====================================================================
+# Gestionale — applicazione Tessuto
+# Solo sorgenti .tessuto per tutta l'interfaccia.
+# =====================================================================
+
+usa «componenti/guscio.tessuto» di {Guscio}
+usa «pagine/accesso.tessuto» di {Accesso}
+usa «pagine/dashboard.tessuto» di {Dashboard}
+usa «pagine/utenti.tessuto» di {Utenti}
+usa «pagine/record.tessuto» di {Record}
+usa «pagine/allegati.tessuto» di {Allegati}
+usa «pagine/rifiutato.tessuto» di {Rifiutato}
+
+tema chiaro
+    sfondo: «#f1f5f9»
+    superficie: «#ffffff»
+    testo: «#0f172a»
+    tenue: «#64748b»
+    bordo: «#e2e8f0»
+    primario: «#0f766e»
+    primario_testo: «#ffffff»
+    pericolo: «#b91c1c»
+    successo: «#15803d»
+    attenzione: «#b45309»
+    raggio: 12
+
+tema scuro
+    sfondo: «#0b1220»
+    superficie: «#111a2e»
+    testo: «#e5edf8»
+    tenue: «#94a3b8»
+    bordo: «#24334d»
+    primario: «#2dd4bf»
+    primario_testo: «#042f2e»
+    pericolo: «#f87171»
+    successo: «#4ade80»
+    attenzione: «#fbbf24»
+    raggio: 12
+
+serbatoio Sessione
+    filo utente : mappa = ()
+    filo ruolo : testo = «»
+    filo autenticato : logico = falso
+    filo tema : testo = «chiaro»
+
+applicazione Gestionale
+    titolo: «Gestionale Trama Tessuto»
+    tema: «chiaro»
+    avvio: «/api/sessione»
+    percorso «/» pagina Accesso quando non Sessione.autenticato
+    percorso «/» pagina Dashboard quando Sessione.autenticato
+    percorso «/dashboard» pagina Dashboard quando Sessione.autenticato
+    percorso «/utenti» pagina Utenti quando Sessione.ruolo = «amministratore»
+    percorso «/utenti» pagina Rifiutato quando Sessione.autenticato
+    percorso «/record» pagina Record quando Sessione.autenticato
+    percorso «/allegati» pagina Allegati quando Sessione.autenticato
+    altrimenti pagina Accesso
+chiudi applicazione

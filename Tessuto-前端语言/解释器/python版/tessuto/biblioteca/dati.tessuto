@@ -1,0 +1,242 @@
+# =============================================================================
+# Tessuto — componenti per dati
+# Tabelle, paginazione, statistiche, cronologie, alberi e indicatori.
+# =============================================================================
+
+componente TabellaDati
+    fili colonne : lista(mappa) = [] ; righe : lista(mappa) = [] ; titolo : testo = «» ;
+         descrizione : testo = «» ; vuoto : testo = «Nessun elemento» ; caricamento : logico = falso ;
+         selezionabile : logico = falso ; classe : testo = «»
+    evento selezionato : mappa
+
+    azione inoltra_selezione
+        emetti selezionato con evento.dato
+
+    stile
+        radice
+            sfondo: @superficie
+            bordo: 1 solido @bordo
+            raggio: @raggio
+            overflow: nascosto
+        .tabella-testa
+            allinea: centro
+            giustifica: spazio_tra
+            spaziatura: 14 16
+            bordo_inferiore: 1 solido @bordo
+        .tabella-titolo
+            dimensione: 14
+            peso: forte
+        .tabella-descrizione
+            testo: @tenue
+            dimensione: 12
+
+    tessuto
+        colonna classe: «tabella-dati » · classe
+            se titolo <> «» o descrizione <> «»
+                riga classe: «tabella-testa»
+                    colonna crescita: 1 spazio: 3
+                        se titolo <> «»
+                            testo contenuto: titolo classe: «tabella-titolo»
+                        se descrizione <> «»
+                            testo contenuto: descrizione classe: «tabella-descrizione»
+                    incavo nome: «azioni»
+            se caricamento
+                Caricamento testo: «Caricamento dati…»
+            altrimenti
+                se elenco.vuoto(righe)
+                    StatoVuoto titolo: «Nessun risultato»; messaggio: vuoto
+                altrimenti
+                    tabella colonne: colonne; righe: righe; selezionabile: selezionabile;
+                            selezionato: inoltra_selezione
+
+componente Paginazione
+    fili pagina : intero = 1 ; totale : intero = 0 ; per_pagina : intero = 10 ;
+         classe : testo = «»
+    evento cambia : intero
+
+    nodo pagine : intero
+        intreccia se totale <= 0 allora 1 altrimenti (totale + per_pagina - 1) // per_pagina
+
+    azione precedente
+        se pagina > 1
+            emetti cambia con pagina - 1
+
+    azione successiva
+        se pagina < pagine
+            emetti cambia con pagina + 1
+
+    stile
+        radice
+            allinea: centro
+            giustifica: spazio_tra
+            spazio: 10
+            spaziatura: 6 0
+        .paginazione-info
+            testo: @tenue
+            dimensione: 12
+
+    tessuto
+        riga classe: «paginazione » · classe
+            testo contenuto: «Pagina {pagina} di {pagine} · {totale} elementi» classe: «paginazione-info»
+            riga spazio: 8
+                bottone tipo: «secondario» premuto: precedente; disabilitato: pagina <= 1; descrizione_accessibile: «Pagina precedente»
+                    icona nome: «freccia_sinistra»
+                    testo «Precedente»
+                bottone tipo: «secondario» premuto: successiva; disabilitato: pagina >= pagine; descrizione_accessibile: «Pagina successiva»
+                    testo «Successiva»
+                    icona nome: «freccia_destra»
+
+componente Statistica
+    fili etichetta : testo = «» ; valore : testo = «» ; variazione : testo = «» ;
+         tono : testo = «neutro» ; icona_nome : testo = «attivita» ; classe : testo = «»
+
+    stile
+        radice
+            sfondo: @superficie
+            bordo: 1 solido @bordo
+            raggio: @raggio
+            spaziatura: 18
+            spazio: 9
+            direzione: verticale
+            posizione: relativo
+            overflow: nascosto
+        .statistica-testa
+            allinea: centro
+            giustifica: spazio_tra
+        .statistica-etichetta
+            testo: @tenue
+            dimensione: 12
+            trasformazione_testo: maiuscolo
+            spaziatura_caratteri: 0,06
+        .statistica-icona
+            larghezza: 32
+            altezza: 32
+            raggio: 9
+            allinea: centro
+            giustifica: centro
+            sfondo: @sfondo
+            testo: @primario
+        .statistica-valore
+            dimensione: 28
+            peso: forte
+            interlinea: 1,1
+        .statistica-variazione
+            dimensione: 12
+            testo: @tenue
+        .tono-successo
+            testo: @successo
+        .tono-pericolo
+            testo: @pericolo
+
+    tessuto
+        colonna classe: «statistica tono-{tono} {classe}»
+            riga classe: «statistica-testa»
+                testo contenuto: etichetta classe: «statistica-etichetta»
+                riquadro classe: «statistica-icona»
+                    icona nome: icona_nome
+            testo contenuto: valore classe: «statistica-valore»
+            se variazione <> «»
+                testo contenuto: variazione classe: «statistica-variazione tono-{tono}»
+
+componente Cronologia
+    fili eventi : lista(mappa) = [] ; classe : testo = «»
+
+    stile
+        radice
+            spazio: 0
+        .cronologia-voce
+            spazio: 12
+            margine: 0
+            spaziatura: 0 0 16 0
+        .cronologia-punto
+            larghezza: 9
+            altezza: 9
+            raggio: 999
+            sfondo: @primario
+            margine: 6 0 0 0
+        .cronologia-titolo
+            dimensione: 14
+            peso: medio
+        .cronologia-dettaglio
+            testo: @tenue
+            dimensione: 12
+            interlinea: 1,5
+        .cronologia-quando
+            testo: @tenue
+            dimensione: 11
+
+    tessuto
+        colonna classe: «cronologia » · classe
+            per evento in eventi chiave: evento.titolo
+                riga classe: «cronologia-voce» spazio: 12
+                    riquadro classe: «cronologia-punto»
+                    colonna spazio: 3 crescita: 1
+                        riga giustifica: spazio_tra
+                            testo contenuto: evento.titolo classe: «cronologia-titolo»
+                            se evento.quando <> nullo
+                                testo contenuto: evento.quando classe: «cronologia-quando»
+                        se evento.dettaglio <> nullo
+                            testo contenuto: evento.dettaglio classe: «cronologia-dettaglio»
+
+componente ElencoAlbero
+    fili voci : lista(mappa) = [] ; classe : testo = «»
+
+    stile
+        radice
+            spazio: 2
+        .albero-voce
+            spaziatura: 6 10
+            raggio: 6
+            dimensione: 13
+            allinea: centro
+            spazio: 8
+        .albero-voce
+            quando fuoco
+                contorno: 2 solido @primario
+
+    tessuto
+        colonna classe: «albero » · classe
+            per voce in voci chiave: voce.percorso
+                riga classe: «albero-voce» spaziatura: «6px 10px»; margine_sinistro: voce.livello * 16
+                    icona nome: voce.icona
+                    testo contenuto: voce.titolo
+
+componente BarraProgresso
+    fili etichetta : testo = «» ; valore : decimale = 0 ; massimo : decimale = 100 ;
+         classe : testo = «»
+
+    stile
+        radice
+            spazio: 5
+        .progresso-etichetta
+            dimensione: 12
+            testo: @tenue
+
+    tessuto
+        colonna classe: «barra-progresso » · classe
+            se etichetta <> «»
+                testo contenuto: etichetta classe: «progresso-etichetta»
+            progresso valore: valore; massimo: massimo; descrizione_accessibile: etichetta
+
+componente Distintivo
+    fili testo : testo = «» ; tono : testo = «primario» ; classe : testo = «»
+
+    stile
+        radice
+            spaziatura: 2 8
+            raggio: 6
+            dimensione: 11
+            peso: forte
+            sfondo: @sfondo
+            testo: @primario
+        .tono-successo
+            testo: @successo
+        .tono-pericolo
+            testo: @pericolo
+        .tono-neutro
+            testo: @tenue
+        .tono-attenzione
+            testo: @attenzione
+
+    tessuto
+        testo contenuto: testo classe: «distintivo tono-{tono} {classe}»

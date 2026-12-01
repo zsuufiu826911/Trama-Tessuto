@@ -1,0 +1,114 @@
+tema chiaro
+    sfondo: «#0f172a»
+    superficie: «#ffffff»
+    testo: «#0f172a»
+    tenue: «#64748b»
+    bordo: «#e2e8f0»
+    primario: «#7c3aed»
+    primario_testo: «#ffffff»
+    pericolo: «#b91c1c»
+    successo: «#15803d»
+    attenzione: «#b45309»
+    raggio: 16
+
+componente Contatore
+    filo valore : intero = 0
+    filo passi : lista(intero) = []
+
+    nodo parita : testo
+        intreccia se valore = 0 allora «neutro» altrimenti se valore > 0 allora «positivo» altrimenti «negativo»
+
+    nodo doppio : intero
+        intreccia valore * 2
+
+    azione aumenta
+        aggiorna valore con valore + 1
+        aggiorna passi con elenco.ultimi(elenco.unito(passi; [valore + 1]); 6)
+
+    azione diminuisci
+        aggiorna valore con valore - 1
+        aggiorna passi con elenco.ultimi(elenco.unito(passi; [valore - 1]); 6)
+
+    azione azzera
+        aggiorna valore con 0
+        aggiorna passi con []
+
+    stile
+        radice
+            larghezza: «520px»
+            massima_larghezza: «100%»
+            sfondo: @superficie
+            raggio: @raggio
+            spaziatura: 34
+            spazio: 22
+            ombra: 0 24 70 «#00000040»
+        .contatore-etichetta
+            dimensione: 11
+            trasformazione_testo: maiuscolo
+            spaziatura_caratteri: 0.14
+            testo: @tenue
+        .contatore-numero
+            dimensione: 72
+            peso: forte
+            interlinea: 1
+            allineamento_testo: centro
+            carattere: sistema
+        .contatore-parita
+            dimensione: 12
+            allineamento_testo: centro
+        .positivo
+            testo: @successo
+        .negativo
+            testo: @pericolo
+        .neutro
+            testo: @tenue
+        .contatore-passi
+            allinea: centro
+            giustifica: centro
+            spazio: 6
+            avvolgimento: avvolgi
+        .passo
+            spaziatura: 3 8
+            raggio: 999
+            sfondo: @sfondo
+            dimensione: 11
+            testo: @tenue
+        .contatore-azioni
+            giustifica: centro
+            spazio: 10
+        quando larghezza <= 520
+            .contatore-numero
+                dimensione: 54
+
+    tessuto
+        colonna classe: «contatore»
+            testo contenuto: «Contatore reattivo» classe: «contatore-etichetta»
+            colonna spazio: 6
+                testo contenuto: testo(valore) classe: «contatore-numero»
+                testo contenuto: «Stato: {parita} · doppio: {doppio}» classe: «contatore-parita {parita}»
+            riga classe: «contatore-passi»
+                per passo in passi chiave: passo
+                    testo contenuto: testo(passo) classe: «passo»
+                vuoto
+                    testo contenuto: «Nessun passaggio» classe: «passo»
+            riga classe: «contatore-azioni»
+                bottone tipo: «secondario» premuto: diminuisci; descrizione_accessibile: «Diminuisci»
+                    icona nome: «meno»
+                bottone tipo: «primario» premuto: aumenta
+                    icona nome: «piu»
+                    testo «Aumenta»
+                bottone tipo: «testo» premuto: azzera
+                    testo «Azzera»
+
+pagina Home
+    tessuto
+        colonna allinea: centro giustifica: centro minima_altezza: «100vh» spaziatura: 24 sfondo: @sfondo
+            Contatore
+
+applicazione Contatore
+    titolo: «Contatore — Trama Tessuto»
+    tema: «chiaro»
+    percorso «/» pagina Home
+    altrimenti pagina Home
+chiudi applicazione
+

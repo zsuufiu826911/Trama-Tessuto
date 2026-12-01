@@ -1,0 +1,104 @@
+usa contratto «servizi/api.trama» come api
+usa «componenti/guscio.tessuto» di {Guscio}
+
+pagina Allegati
+    filo allegati : lista(mappa) = []
+    filo caricamento : logico = vero
+    filo errore : testo = «»
+    filo messaggio : testo = «»
+    filo conferma : logico = falso
+    filo id_elimina : intero = 0
+    filo nome_elimina : testo = «»
+
+    azione carica
+        aggiorna caricamento con vero
+        prova
+            filo righe = esegui api.allegati()
+            aggiorna allegati con righe
+            aggiorna errore con «»
+        riprendi problema
+            aggiorna errore con problema.messaggio
+        finalmente
+            aggiorna caricamento con falso
+
+    azione file_scelto
+        prova
+            filo risposta = esegui ponte.carica(«/api/allegati»; evento.file; ())
+            aggiorna messaggio con risposta.messaggio ?? «Allegato caricato.»
+            aggiorna errore con «»
+            carica
+        riprendi problema
+            aggiorna errore con problema.messaggio
+
+    azione scarica
+        se selezionato.id ?? 0 = 0
+            restituisci
+        prova
+            esegui ponte.scarica(«/api/allegati/scarica/» · testo(selezionato.id); selezionato.nome_originale)
+        riprendi problema
+            aggiorna errore con problema.messaggio
+
+    filo selezionato : mappa = ()
+
+    azione seleziona
+        aggiorna selezionato con evento.dato
+
+    azione scarica_selezionato
+        se selezionato.id ?? 0 = 0
+            restituisci
+        prova
+            esegui ponte.scarica(«/api/allegati/scarica/» · testo(selezionato.id); selezionato.nome_originale ?? «allegato»)
+        riprendi problema
+            aggiorna errore con problema.messaggio
+
+    azione apri_elimina
+        aggiorna id_elimina con selezionato.id ?? 0
+        aggiorna nome_elimina con selezionato.nome_originale ?? «allegato»
+        aggiorna conferma con vero
+
+    azione chiudi_conferma
+        aggiorna conferma con falso
+
+    azione elimina
+        prova
+            filo esito = esegui api.elimina_allegato(id: id_elimina)
+            aggiorna messaggio con esito.messaggio
+            aggiorna selezionato con ()
+            aggiorna conferma con falso
+            carica
+        riprendi problema
+            aggiorna errore con problema.messaggio
+            aggiorna conferma con falso
+
+    azione pulisci_messaggio
+        aggiorna messaggio con «»
+
+    nascita
+        carica
+
+    tessuto
+        Guscio titolo: «Allegati»; sottotitolo: «Caricamento e scaricamento file dal server Trama»; attivo: «/allegati»
+            colonna spazio: 16
+                se errore <> «»
+                    Avviso tono: «pericolo»; titolo: «Errore»; testo: errore
+                IntestazionePagina titolo: «Archivio allegati»; sottotitolo: «File salvati dal backend Trama, fino a 8 MB ciascuno»
+                Scheda titolo: «Carica un file»
+                    CampoFile etichetta: «Seleziona un documento»; accetta: «*/*»; descrizione: «Il file viene inviato al servizio, registrato nel database e salvato nella cartella allegati.»; scelto: file_scelto
+                se caricamento
+                    Caricamento testo: «Carico allegati…»
+                altrimenti
+                    se elenco.vuoto(allegati)
+                        StatoVuoto titolo: «Nessun allegato»; messaggio: «Carica il primo file con il selettore qui sopra.»
+                    altrimenti
+                        TabellaDati colonne: [(titolo: «File»; campo: «nome_originale»); (titolo: «Dimensione»; campo: «dimensione»; formato: «numero»); (titolo: «Tipo»; campo: «tipo»); (titolo: «Caricato da»; campo: «caricato_da»); (titolo: «Quando»; campo: «data_ora»)]; righe: allegati; selezionabile: vero; selezionato: seleziona
+                        se selezionato.id ?? 0 <> 0
+                            Scheda titolo: selezionato.nome_originale; descrizione: «Caricato da {selezionato.caricato_da} il {selezionato.data_ora}»
+                                BarraAzioni
+                                    bottone tipo: «secondario» premuto: apri_elimina
+                                        icona nome: «cestino»
+                                        testo «Elimina»
+                                    bottone tipo: «primario» premuto: scarica_selezionato
+                                        icona nome: «download»
+                                        testo «Scarica»
+                Notifica visibile: messaggio <> «»; testo: messaggio; tono: «successo»; chiudi: pulisci_messaggio
+                Conferma aperto: conferma; titolo: «Eliminare l'allegato?»; messaggio: «Il file {nome_elimina} verrà rimosso dal server.»; testo_conferma: «Elimina»; annullato: chiudi_conferma; confermato: elimina

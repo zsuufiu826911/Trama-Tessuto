@@ -1,0 +1,9 @@
+[progetto]
+nome = "modulo"
+ingresso = "app.tessuto"
+descrizione = "Modulo dinamico con validazione in Tessuto"
+licenza = "didattico"
+
+[frontend]
+ingresso = "app.tessuto"
+uscita = "pubblico"

@@ -1,0 +1,103 @@
+usa contratto «servizi/api.trama» come api
+
+pagina Accesso
+    filo nome_utente : testo = «»
+    filo password : testo = «»
+    filo errore : testo = «»
+    filo caricamento : logico = falso
+
+    azione aggiorna_utente
+        aggiorna nome_utente con evento.valore
+
+    azione aggiorna_password
+        aggiorna password con evento.valore
+
+    azione accedi
+        se caricamento
+            restituisci
+        aggiorna errore con «»
+        se nome_utente = «» o password = «»
+            aggiorna errore con «Inserisci nome utente e password.»
+            restituisci
+        aggiorna caricamento con vero
+        prova
+            filo risposta = esegui api.accedi(nome_utente: nome_utente; password: password)
+            aggiorna Sessione.utente con risposta.utente
+            aggiorna Sessione.ruolo con risposta.ruolo
+            aggiorna Sessione.autenticato con vero
+            naviga «/dashboard»
+        riprendi problema
+            aggiorna errore con problema.messaggio
+        finalmente
+            aggiorna caricamento con falso
+
+    stile
+        radice
+            minima_altezza: «100vh»
+            allinea: centro
+            giustifica: centro
+            spaziatura: 24
+            sfondo: @sfondo
+            posizione: relativo
+        .accesso-sfondo
+            posizione: assoluto
+            alto: 0
+            sinistra: 0
+            larghezza: «100%»
+            altezza: «42vh»
+            sfondo: @primario
+            opacita: 0,12
+        .accesso-scheda
+            larghezza: «420px»
+            massima_larghezza: «100%»
+            sfondo: @superficie
+            bordo: 1 solido @bordo
+            raggio: @raggio
+            spaziatura: 30
+            spazio: 18
+            ombra: 0 18 50 «#0f172a1f»
+            posizione: relativo
+        .accesso-marca
+            dimensione: 12
+            trasformazione_testo: maiuscolo
+            spaziatura_caratteri: 0.12
+            testo: @primario
+            peso: forte
+        .accesso-titolo
+            dimensione: 26
+            peso: forte
+            interlinea: 1.2
+        .accesso-testo
+            testo: @tenue
+            dimensione: 13
+            interlinea: 1.55
+        .accesso-suggerimento
+            testo: @tenue
+            dimensione: 11
+            interlinea: 1.5
+            sfondo: @sfondo
+            spaziatura: 10
+            raggio: 8
+        quando larghezza <= 520
+            .accesso-scheda
+                spaziatura: 22
+
+    tessuto
+        riquadro classe: «accesso-sfondo»
+        colonna classe: «accesso-scheda»
+            testo contenuto: «Trama · Tessuto» classe: «accesso-marca»
+            colonna spazio: 8
+                testo contenuto: «Accedi al gestionale» classe: «accesso-titolo»
+                testo contenuto: «Utenti, record, statistiche e allegati in un'unica applicazione scritta in Trama e Tessuto.» classe: «accesso-testo»
+            se errore <> «»
+                Avviso tono: «pericolo»; titolo: «Accesso non riuscito»; testo: errore
+            modulo inviato: accedi
+                colonna spazio: 14
+                    CampoTesto etichetta: «Nome utente»; valore: nome_utente; segnaposto: «admin»; obbligatorio: vero; cambiato: aggiorna_utente
+                    CampoPassword etichetta: «Password»; valore: password; segnaposto: «••••••••»; obbligatorio: vero; cambiato: aggiorna_password
+                    bottone tipo: «primario» premuto: accedi; caricamento: caricamento; disabilitato: caricamento
+                        se caricamento
+                            testo «Accesso in corso…»
+                        altrimenti
+                            testo «Accedi»
+            testo contenuto: «Credenziali dimostrative: admin / admin1234 · operatore / opera1234» classe: «accesso-suggerimento»

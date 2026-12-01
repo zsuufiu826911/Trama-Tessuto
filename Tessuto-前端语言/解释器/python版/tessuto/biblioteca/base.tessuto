@@ -1,0 +1,216 @@
+# =============================================================================
+# Tessuto — componenti di base
+# Testo, titoli, etichette, schede e contenitori tipografici.
+# =============================================================================
+
+componente Etichetta
+    fili testo : testo = «» ; tono : testo = «neutro» ; classe : testo = «»
+
+    stile
+        radice
+            dimensione: 12
+            peso: medio
+            spaziatura: 3 9
+            raggio: 999
+            sfondo: @bordo
+            testo: @tenue
+            visibilita: visibile
+        .tono-primario
+            sfondo: @primario
+            testo: @primario_testo
+        .tono-successo
+            sfondo: @successo
+            testo: @primario_testo
+        .tono-pericolo
+            sfondo: @pericolo
+            testo: @primario_testo
+        .tono-attenzione
+            sfondo: @attenzione
+            testo: @primario_testo
+        .tono-neutro
+            sfondo: @bordo
+            testo: @tenue
+
+    tessuto
+        testo contenuto: testo classe: «etichetta tono-» · tono · « » · classe
+
+componente Titolo
+    fili testo : testo = «» ; livello : intero = 2 ; classe : testo = «»
+
+    stile
+        radice
+            peso: forte
+            interlinea: 1,25
+            margine: 0
+        .livello-1
+            dimensione: 30
+        .livello-2
+            dimensione: 23
+        .livello-3
+            dimensione: 18
+        .livello-4
+            dimensione: 15
+
+    tessuto
+        testo contenuto: testo classe: «titolo livello-{livello} {classe}»
+
+componente TestoSecondario
+    fili testo : testo = «» ; classe : testo = «»
+
+    stile
+        radice
+            testo: @tenue
+            dimensione: 13
+            interlinea: 1,5
+
+    tessuto
+        testo contenuto: testo classe: «testo-secondario » · classe
+
+componente Prezzo
+    fili valore : decimale = 0 ; valuta : testo = «€» ; classe : testo = «»
+
+    stile
+        radice
+            peso: forte
+            dimensione: 16
+            carattere: sistema
+
+    tessuto
+        testo contenuto: valuta · « » · numero.formatta(valore; 2) classe: «prezzo » · classe
+
+componente Scheda
+    fili titolo : testo = «» ; descrizione : testo = «» ; classe : testo = «»
+
+    stile
+        radice
+            sfondo: @superficie
+            bordo: 1 solido @bordo
+            raggio: @raggio
+            spaziatura: 20
+            spazio: 14
+            ombra: 0 2 8 «#0f172a0a»
+            transizione: 160ms
+        quando sopravvolto
+            ombra: 0 6 20 «#0f172a12»
+        .scheda-titolo
+            dimensione: 16
+            peso: forte
+        .scheda-descrizione
+            testo: @tenue
+            dimensione: 13
+            interlinea: 1,5
+
+    tessuto
+        colonna classe: «scheda » · classe
+            se titolo <> «» o descrizione <> «»
+                colonna spazio: 4
+                    se titolo <> «»
+                        testo contenuto: titolo classe: «scheda-titolo»
+                    se descrizione <> «»
+                        testo contenuto: descrizione classe: «scheda-descrizione»
+            incavo
+
+componente Sezione
+    fili titolo : testo = «» ; descrizione : testo = «» ; classe : testo = «»
+
+    stile
+        radice
+            spazio: 14
+            spaziatura: 4 0
+        .sezione-titolo
+            dimensione: 18
+            peso: forte
+        .sezione-descrizione
+            testo: @tenue
+            dimensione: 13
+            interlinea: 1,5
+
+    tessuto
+        colonna classe: «sezione » · classe
+            se titolo <> «» o descrizione <> «»
+                colonna spazio: 4
+                    se titolo <> «»
+                        testo contenuto: titolo classe: «sezione-titolo»
+                    se descrizione <> «»
+                        testo contenuto: descrizione classe: «sezione-descrizione»
+            incavo
+
+componente IntestazionePagina
+    fili titolo : testo = «» ; sottotitolo : testo = «» ; classe : testo = «»
+
+    stile
+        radice
+            spazio: 18
+            allinea: centro
+            giustifica: spazio_tra
+            margine: 0 0 8 0
+        .intestazione-testo
+            spazio: 5
+        .intestazione-titolo
+            dimensione: 26
+            peso: forte
+            interlinea: 1,2
+        .intestazione-sottotitolo
+            testo: @tenue
+            dimensione: 13
+            interlinea: 1,5
+
+    tessuto
+        riga classe: «intestazione-pagina » · classe
+            colonna classe: «intestazione-testo» crescita: 1
+                testo contenuto: titolo classe: «intestazione-titolo»
+                se sottotitolo <> «»
+                    testo contenuto: sottotitolo classe: «intestazione-sottotitolo»
+            incavo nome: «azioni»
+
+componente RiquadroInformativo
+    fili titolo : testo = «» ; testo : testo = «» ; tono : testo = «neutro» ; classe : testo = «»
+
+    stile
+        radice
+            bordo: 1 solido @bordo
+            raggio: @raggio
+            spaziatura: 16
+            spazio: 8
+            sfondo: @superficie
+        .tono-primario
+            bordo: 1 solido @primario
+        .tono-pericolo
+            bordo: 1 solido @pericolo
+        .tono-successo
+            bordo: 1 solido @successo
+        .riquadro-titolo
+            peso: forte
+            dimensione: 14
+        .riquadro-testo
+            testo: @tenue
+            dimensione: 13
+            interlinea: 1,6
+
+    tessuto
+        colonna classe: «riquadro-informativo tono-» · tono · « » · classe
+            se titolo <> «»
+                testo contenuto: titolo classe: «riquadro-titolo»
+            se testo <> «»
+                testo contenuto: testo classe: «riquadro-testo»
+            incavo
+
+componente EtichettaValore
+    fili etichetta : testo = «» ; valore : testo = «» ; classe : testo = «»
+
+    stile
+        radice
+            spazio: 3
+        .etichetta-valore-nome
+            testo: @tenue
+            dimensione: 12
+            trasformazione_testo: maiuscolo
+            spaziatura_caratteri: 0,04
+        .etichetta-valore-contenuto
+            dimensione: 15
+            peso: medio
+
+    tessuto
+        colonna classe: «etichetta-valore » · classe
+            testo contenuto: etichetta classe: «etichetta-valore-nome»
+            testo contenuto: valore classe: «etichetta-valore-contenuto»

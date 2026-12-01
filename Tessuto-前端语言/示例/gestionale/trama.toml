@@ -1,0 +1,11 @@
+[progetto]
+nome = "gestionale"
+versione = "1.0.0"
+ingresso = "gestionale.trama"
+descrizione = "Gestionale full-stack Trama + Tessuto: utenti, record, statistiche, allegati"
+autore = "Progetto Trama"
+licenza = "didattico"
+
+[frontend]
+ingresso = "app.tessuto"
+uscita = "pubblico"

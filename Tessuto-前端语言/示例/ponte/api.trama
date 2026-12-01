@@ -1,0 +1,30 @@
+struttura Messaggio
+    campo id : intero
+    campo testo : testo
+    campo autore : testo
+    campo data_ora : testo
+
+struttura StatoServizio
+    campo servizio : testo
+    campo versione : testo
+    campo messaggi : intero
+    campo adesso : testo
+
+contratto stato
+    percorso «/api/stato»
+    metodo «GET»
+    risposta StatoServizio
+chiudi contratto
+
+contratto messaggi
+    percorso «/api/messaggi»
+    metodo «GET»
+    risposta lista(Messaggio)
+chiudi contratto
+
+contratto invia_messaggio
+    percorso «/api/messaggi»
+    metodo «POST»
+    richiesta testo : testo ; autore : testo = «anonimo»
+    risposta Messaggio
+chiudi contratto

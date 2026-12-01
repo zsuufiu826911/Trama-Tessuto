@@ -1,0 +1,253 @@
+# =============================================================================
+# Tessuto — componenti di layout
+# Cornice applicativa, barre, pannelli, griglie e spaziature.
+# =============================================================================
+
+componente Cornice
+    fili classe : testo = «»
+    filo laterale_aperto : logico = falso
+
+    azione alterna_laterale
+        aggiorna laterale_aperto con non laterale_aperto
+
+    stile
+        radice
+            minima_altezza: 100vh
+            sfondo: @sfondo
+            direzione: verticale
+        .cornice-corpo
+            crescita: 1
+            minima_altezza: 0
+        .cornice-laterale
+            larghezza: 248
+            sfondo: @superficie
+            bordo: 1 solido @bordo
+            spaziatura: 18
+            spazio: 14
+            minima_altezza: 0
+            overflow: scorre
+        quando larghezza <= 860
+            .cornice-laterale
+                larghezza: 210
+
+    tessuto
+        colonna classe: «cornice » · classe
+            incavo nome: «barra»
+            riga classe: «cornice-corpo» crescita: 1
+                incavo nome: «laterale»
+                area classe: «cornice-contenuto» scorrimento: vero
+                    riquadro spaziatura: 24 massima_larghezza: «1360px» larghezza: «100%» margine: «0 auto»
+                        incavo nome: «contenuto»
+
+componente BarraSuperiore
+    fili titolo : testo = «» ; sottotitolo : testo = «» ; classe : testo = «»
+
+    stile
+        radice
+            allinea: centro
+            giustifica: spazio_tra
+            spaziatura: 12 24
+            minima_altezza: 62
+            sfondo: @superficie
+            bordo: 1 solido @bordo
+            spazio: 16
+            posizione: appiccicoso
+            alto: 0
+            z_ordine: 20
+        .barra-titolo
+            dimensione: 17
+            peso: forte
+        .barra-sottotitolo
+            testo: @tenue
+            dimensione: 12
+        .barra-azioni
+            allinea: centro
+            spazio: 10
+
+    tessuto
+        riga classe: «barra-superiore » · classe
+            riga spazio: 12 allinea: centro
+                incavo nome: «sinistra»
+                colonna spazio: 2
+                    testo contenuto: titolo classe: «barra-titolo»
+                    se sottotitolo <> «»
+                        testo contenuto: sottotitolo classe: «barra-sottotitolo»
+            riga classe: «barra-azioni»
+                incavo nome: «azioni»
+
+componente LateraleApplicazione
+    fili titolo : testo = «Trama» ; classe : testo = «»
+
+    stile
+        radice
+            direzione: verticale
+            spazio: 18
+            spaziatura: 22 16
+            minima_altezza: 100%
+            sfondo: @superficie
+        .laterale-marca
+            dimensione: 20
+            peso: forte
+            spaziatura: 0 6
+        .laterale-sezione
+            testo: @tenue
+            dimensione: 11
+            trasformazione_testo: maiuscolo
+            spaziatura_caratteri: 0,08
+            margine: 8 0 0 6
+
+    tessuto
+        colonna classe: «laterale-applicazione » · classe
+            testo contenuto: titolo classe: «laterale-marca»
+            incavo
+
+componente MenuLaterale
+    fili voci : lista(mappa) = [] ; attivo : testo = «» ; classe : testo = «»
+    evento scelto : testo
+
+    azione scegli
+        emetti scelto con evento.valore
+
+    stile
+        radice
+            spazio: 3
+        .menu-voce
+            allinea: centro
+            giustifica: inizio
+            spazio: 10
+            spaziatura: 9 12
+            raggio: 8
+            bordo: 0
+            sfondo: trasparente
+            testo: @testo
+            larghezza: 100%
+            dimensione: 14
+        .menu-voce.attivo
+            sfondo: @primario
+            testo: @primario_testo
+        .menu-voce.attivo:focus-visible
+            contorno: 2 solido @primario_testo
+
+    tessuto
+        colonna classe: «menu-laterale » · classe
+            per voce in voci chiave: voce.percorso
+                bottone tipo: «testo» classe: «menu-voce » · (se voce.percorso = attivo allora «attivo» altrimenti «»); premuto: scegli; valore: voce.percorso
+                    se voce.icona <> nullo
+                        icona nome: voce.icona
+                    testo contenuto: voce.etichetta
+
+componente GrigliaSchede
+    fili colonne : intero = 3 ; classe : testo = «»
+
+    stile
+        radice
+            colonne: colonne
+            spazio: 16
+        quando larghezza <= 980
+            radice
+                colonne: 2
+        quando larghezza <= 640
+            radice
+                colonne: 1
+
+    tessuto
+        griglia colonne: colonne classe: «griglia-schede » · classe
+            incavo
+
+componente DueColonne
+    fili rapporto : testo = «pari» ; classe : testo = «»
+
+    stile
+        radice
+            colonne: 1fr 1fr
+            spazio: 18
+        .stretto
+            colonne: 2fr 1fr
+        .inverso
+            colonne: 1fr 2fr
+        quando larghezza <= 900
+            radice
+                colonne: 1fr
+
+    tessuto
+        griglia colonne: «1fr 1fr» classe: «due-colonne » · classe
+            incavo
+
+componente Spaziatore
+    fili altezza : intero = 16
+
+    stile
+        radice
+            altezza: altezza
+            larghezza: 100%
+
+    tessuto
+        riquadro classe: «spaziatore»
+
+componente Divisore
+    fili etichetta : testo = «» ; classe : testo = «»
+
+    stile
+        radice
+            allinea: centro
+            spazio: 12
+            margine: 8 0
+        .divisore-linea
+            crescita: 1
+        .divisore-testo
+            testo: @tenue
+            dimensione: 11
+            trasformazione_testo: maiuscolo
+            spaziatura_caratteri: 0,06
+
+    tessuto
+        riga classe: «divisore » · classe
+            separatore classe: «divisore-linea»
+            se etichetta <> «»
+                testo contenuto: etichetta classe: «divisore-testo»
+                separatore classe: «divisore-linea»
+
+componente AreaScorrevole
+    fili altezza_massima : testo = «420px» ; classe : testo = «»
+
+    stile
+        radice
+            overflow: scorre
+            altezza_massima: altezza_massima
+            spaziatura: 2
+
+    tessuto
+        scorrimento altezza_massima: altezza_massima classe: «area-scorrevole » · classe
+            incavo
+
+componente Pannello
+    fili titolo : testo = «» ; classe : testo = «»
+
+    stile
+        radice
+            sfondo: @superficie
+            bordo: 1 solido @bordo
+            raggio: @raggio
+            spaziatura: 18
+            spazio: 12
+        .pannello-titolo
+            dimensione: 14
+            peso: forte
+
+    tessuto
+        colonna classe: «pannello » · classe
+            se titolo <> «»
+                testo contenuto: titolo classe: «pannello-titolo»
+            incavo
+
+componente ElencoOrizzontale
+    fili spazio : intero = 12 ; classe : testo = «»
+
+    stile
+        radice
+            allinea: centro
+            avvolgimento: avvolgi
+
+    tessuto
+        riga spazio: spazio classe: «elenco-orizzontale » · classe
+            incavo

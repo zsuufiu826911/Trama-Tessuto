@@ -1,0 +1,42 @@
+componente Testata
+    fili attivo : testo = «/»
+
+    azione vai
+        naviga evento.valore
+
+    stile
+        radice
+            allinea: centro
+            giustifica: spazio_tra
+            spaziatura: 16 28
+            bordo_inferiore: 1 solido @bordo
+            sfondo: @superficie
+            posizione: appiccicoso
+            alto: 0
+        .marca
+            dimensione: 18
+            peso: forte
+        .nav
+            spazio: 4
+        .voce
+            bordo: 0
+            sfondo: trasparente
+            spaziatura: 8 12
+            raggio: 8
+            testo: @tenue
+            dimensione: 13
+        .voce.attiva
+            sfondo: @sfondo
+            testo: @testo
+            peso: forte
+
+    tessuto
+        riga
+            testo contenuto: «Trama · Tessuto» classe: «marca»
+            riga classe: «nav»
+                bottone tipo: «testo» classe: «voce {se attivo = «/» allora «attiva» altrimenti «»}»; premuto: vai; valore: «/»
+                    testo «Home»
+                bottone tipo: «testo» classe: «voce {se attivo = «/chi-siamo» allora «attiva» altrimenti «»}»; premuto: vai; valore: «/chi-siamo»
+                    testo «Chi siamo»
+                bottone tipo: «testo» classe: «voce {se attivo = «/contatti» allora «attiva» altrimenti «»}»; premuto: vai; valore: «/contatti»
+                    testo «Contatti»

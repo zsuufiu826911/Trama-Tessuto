@@ -1,0 +1,193 @@
+usa contratto «servizi/api.trama» come api
+usa «componenti/guscio.tessuto» di {Guscio}
+
+pagina Record
+    filo righe : lista(mappa) = []
+    filo totale : intero = 0
+    filo pagina_corrente : intero = 1
+    filo per_pagina : intero = 8
+    filo cerca : testo = «»
+    filo categoria : testo = «»
+    filo categorie : lista(testo) = []
+    filo caricamento : logico = vero
+    filo errore : testo = «»
+    filo messaggio : testo = «»
+    filo modale : logico = falso
+    filo conferma : logico = falso
+    filo selezionato : mappa = ()
+    filo id_elimina : intero = 0
+    filo id_modifica : intero = 0
+    filo titolo : testo = «»
+    filo categoria_form : testo = «vendite»
+    filo importo : decimale = 0
+    filo stato : testo = «attivo»
+    filo data_record : testo = «»
+    filo note : testo = «»
+
+    azione carica
+        aggiorna caricamento con vero
+        prova
+            filo dati = esegui api.record(cerca: cerca; categoria: categoria; pagina: pagina_corrente; per_pagina: per_pagina)
+            aggiorna righe con dati.voci
+            aggiorna totale con dati.totale
+            aggiorna pagina_corrente con dati.pagina
+            aggiorna categorie con dati.categorie
+            aggiorna errore con «»
+        riprendi problema
+            aggiorna errore con problema.messaggio
+        finalmente
+            aggiorna caricamento con falso
+
+    azione cerca_cambiato
+        aggiorna cerca con evento.valore
+        aggiorna pagina_corrente con 1
+        carica
+
+    azione categoria_cambiata
+        aggiorna categoria con evento.valore
+        aggiorna pagina_corrente con 1
+        carica
+
+    azione cambia_pagina
+        aggiorna pagina_corrente con evento.valore
+        carica
+
+    azione apri_nuovo
+        aggiorna id_modifica con 0
+        aggiorna titolo con «»
+        aggiorna categoria_form con «vendite»
+        aggiorna importo con 0
+        aggiorna stato con «attivo»
+        aggiorna data_record con testo(data.oggi())
+        aggiorna note con «»
+        aggiorna modale con vero
+
+    azione modifica
+        aggiorna id_modifica con selezionato.id ?? 0
+        aggiorna titolo con selezionato.titolo ?? «»
+        aggiorna categoria_form con selezionato.categoria ?? «vendite»
+        aggiorna importo con selezionato.importo ?? 0
+        aggiorna stato con selezionato.stato ?? «attivo»
+        aggiorna data_record con selezionato.data ?? data.oggi()
+        aggiorna note con selezionato.note ?? «»
+        aggiorna modale con vero
+
+    azione chiudi_modale
+        aggiorna modale con falso
+
+    azione aggiorna_titolo
+        aggiorna titolo con evento.valore
+
+    azione aggiorna_categoria_form
+        aggiorna categoria_form con evento.valore
+
+    azione aggiorna_importo
+        aggiorna importo con evento.valore
+
+    azione aggiorna_stato
+        aggiorna stato con evento.valore
+
+    azione aggiorna_data
+        aggiorna data_record con evento.valore
+
+    azione aggiorna_note
+        aggiorna note con evento.valore
+
+    azione seleziona
+        aggiorna selezionato con evento.dato
+
+    azione salva
+        se titolo = «»
+            aggiorna errore con «Il titolo è obbligatorio.»
+            restituisci
+        prova
+            filo salvato = esegui api.salva_record(id: id_modifica; titolo: titolo; categoria: categoria_form; importo: importo; stato: stato; data: data_record; note: note)
+            aggiorna messaggio con «Record salvato: » · (salvato.titolo ?? titolo)
+            aggiorna errore con «»
+            aggiorna modale con falso
+            aggiorna selezionato con ()
+            carica
+        riprendi problema
+            aggiorna errore con problema.messaggio
+
+    azione apri_elimina
+        aggiorna id_elimina con selezionato.id ?? 0
+        aggiorna conferma con vero
+
+    azione chiudi_conferma
+        aggiorna conferma con falso
+
+    azione elimina
+        prova
+            filo esito = esegui api.elimina_record(id: id_elimina)
+            aggiorna messaggio con esito.messaggio
+            aggiorna selezionato con ()
+            aggiorna conferma con falso
+            carica
+        riprendi problema
+            aggiorna errore con problema.messaggio
+            aggiorna conferma con falso
+
+    azione pulisci_messaggio
+        aggiorna messaggio con «»
+
+    nascita
+        carica
+
+    tessuto
+        Guscio titolo: «Record»; sottotitolo: «Movimenti economici con ricerca, filtri e paginazione»; attivo: «/record»
+            colonna spazio: 16
+                se errore <> «»
+                    Avviso tono: «pericolo»; titolo: «Errore»; testo: errore
+                IntestazionePagina titolo: «Registro economico»; sottotitolo: «{totale} record · pagina {pagina_corrente}»
+                    bottone tipo: «primario» premuto: apri_nuovo
+                        icona nome: «piu»
+                        testo «Nuovo record»
+                Scheda
+                    griglia colonne: 3 spazio: 12
+                        Ricerca valore: cerca; segnaposto: «Cerca titolo, categoria o note…»; cercato: cerca_cambiato
+                        CampoSelezione etichetta: «Categoria»; valore: categoria; opzioni: elenco.unito([(valore: «»; etichetta: «Tutte le categorie»)]; elenco.mappa(categorie; con c → (valore: c; etichetta: c))); cambiato: categoria_cambiata
+                        BarraAzioni
+                            bottone tipo: «secondario» premuto: carica
+                                icona nome: «refresh»
+                                testo «Aggiorna»
+                se caricamento
+                    Caricamento testo: «Carico record…»
+                altrimenti
+                    se elenco.vuoto(righe)
+                        StatoVuoto titolo: «Nessun record»; messaggio: «Modifica la ricerca o crea un nuovo record.»
+                        BarraAzioni
+                            bottone tipo: «primario» premuto: apri_nuovo
+                                testo «Crea il primo record»
+                    altrimenti
+                        TabellaDati colonne: [(titolo: «Titolo»; campo: «titolo»); (titolo: «Categoria»; campo: «categoria»); (titolo: «Importo»; campo: «importo»; formato: «valuta»); (titolo: «Stato»; campo: «stato»); (titolo: «Data»; campo: «data»)]; righe: righe; selezionabile: vero; selezionato: seleziona
+                        Paginazione pagina: pagina_corrente; totale: totale; per_pagina: per_pagina; cambia: cambia_pagina
+                se selezionato.id ?? 0 <> 0
+                    Scheda titolo: selezionato.titolo; descrizione: «Categoria: {selezionato.categoria} · Stato: {selezionato.stato}»
+                        riga spazio: 10
+                            EtichettaValore etichetta: «Importo»; valore: «€ » · numero.formatta(selezionato.importo ?? 0; 2)
+                            EtichettaValore etichetta: «Data»; valore: selezionato.data ?? «»
+                            EtichettaValore etichetta: «Note»; valore: selezionato.note ?? «»
+                        BarraAzioni
+                            bottone tipo: «secondario» premuto: apri_elimina
+                                icona nome: «cestino»
+                                testo «Elimina»
+                            bottone tipo: «primario» premuto: modifica
+                                icona nome: «modifica»
+                                testo «Modifica»
+                Notifica visibile: messaggio <> «»; testo: messaggio; tono: «successo»; chiudi: pulisci_messaggio
+                Modale aperto: modale; titolo: (se id_modifica = 0 allora «Nuovo record» altrimenti «Modifica record»); chiudi: chiudi_modale
+                    colonna spazio: 14
+                        CampoTesto etichetta: «Titolo»; valore: titolo; obbligatorio: vero; cambiato: aggiorna_titolo
+                        griglia colonne: 2 spazio: 12
+                            CampoSelezione etichetta: «Categoria»; valore: categoria_form; opzioni: [(valore: «vendite»; etichetta: «Vendite»); (valore: «servizi»; etichetta: «Servizi»); (valore: «costi»; etichetta: «Costi»); (valore: «generale»; etichetta: «Generale»)]; cambiato: aggiorna_categoria_form
+                            CampoNumero etichetta: «Importo»; valore: importo; minimo: 0; massimo: 1000000; cambiato: aggiorna_importo
+                            CampoSelezione etichetta: «Stato»; valore: stato; opzioni: [(valore: «attivo»; etichetta: «Attivo»); (valore: «chiuso»; etichetta: «Chiuso»); (valore: «sospeso»; etichetta: «Sospeso»)]; cambiato: aggiorna_stato
+                            CampoData etichetta: «Data»; valore: data_record; cambiato: aggiorna_data
+                        CampoAreaTesto etichetta: «Note»; valore: note; righe: 3; cambiato: aggiorna_note
+                        BarraAzioni
+                            bottone tipo: «secondario» premuto: chiudi_modale
+                                testo «Annulla»
+                            bottone tipo: «primario» premuto: salva
+                                testo «Salva»
+                Conferma aperto: conferma; titolo: «Eliminare il record?»; messaggio: «Il record selezionato verrà eliminato definitivamente.»; testo_conferma: «Elimina»; annullato: chiudi_conferma; confermato: elimina

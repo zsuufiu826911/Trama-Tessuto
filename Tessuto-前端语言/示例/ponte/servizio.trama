@@ -1,0 +1,46 @@
+usa pagine
+usa raccolte
+usa eventi
+usa tempo
+
+filo messaggi : lista(mappa) = [
+    (id: 1; testo: «Benvenuto nel ponte Trama ↔ Tessuto.»; autore: «sistema»; data_ora: «27/11/2026 09:00»);
+    (id: 2; testo: «I contratti vivono in un file .trama condiviso.»; autore: «sistema»; data_ora: «27/11/2026 09:01»)
+]
+filo prossimo_id : intero = 3
+
+servizio Ponte
+    ascolta porta 47850
+    monta cartella «pubblico» su «/»
+
+    percorso «/api/stato» metodo GET
+        rispondi pagine.risposta_json((servizio: «Trama Bridge»; versione: «0.2.0»;
+            messaggi: raccolte.lunghezza(messaggi); adesso: tempo.a_testo(tempo.adesso(); «%d/%m/%Y %H:%M»)))
+    chiudi percorso
+
+    percorso «/api/messaggi» metodo GET
+        rispondi pagine.risposta_json(messaggi)
+    chiudi percorso
+
+    percorso «/api/eventi» metodo GET
+        ricevi richiesta
+        rispondi esegui eventi.apri_flusso(richiesta; «bacheca»)
+    chiudi percorso
+
+    percorso «/api/messaggi» metodo POST
+        ricevi richiesta
+        dati = esegui pagine.leggi_json(richiesta; ())
+        testo = dati?.testo ?? «»
+        autore = dati?.autore ?? «anonimo»
+        se testo = «»
+            rispondi pagine.risposta_json((errore: «Il messaggio è vuoto.»); 400)
+        altrimenti
+            nuovo = (id: prossimo_id; testo: testo; autore: autore;
+                data_ora: tempo.a_testo(tempo.adesso(); «%d/%m/%Y %H:%M»))
+            aggiorna messaggi con raccolte.aggiungi(messaggi; nuovo)
+            aggiorna prossimo_id con prossimo_id + 1
+            esegui eventi.pubblica(«bacheca»; nuovo)
+            rispondi pagine.risposta_json(nuovo)
+        chiudi se
+    chiudi percorso
+chiudi servizio
