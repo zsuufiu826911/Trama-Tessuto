@@ -1,0 +1,19 @@
+# Aritmetica esatta con i decimali: il denaro non perde cifre.
+filo prezzo : decimale = 19,95
+filo quantità : intero = 3
+filo imposta : decimale = 0,22
+
+nodo imponibile
+    intreccia prezzo × quantità
+
+nodo tributo
+    intreccia calcolo.arrotonda(imponibile × imposta; 2)
+
+nodo totale
+    intreccia imponibile + tributo
+
+usa calcolo
+
+mostra «Imponibile: » · imponibile · « €»
+mostra «Imposta:    » · tributo · « €»
+mostra «Totale:     » · totale · « €»

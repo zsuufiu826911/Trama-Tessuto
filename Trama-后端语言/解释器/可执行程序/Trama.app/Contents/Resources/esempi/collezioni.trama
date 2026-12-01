@@ -1,0 +1,24 @@
+# Collezioni, filtri e aggregazioni.
+usa raccolte
+usa testi
+usa calcolo
+
+filo prezzi : [12; 25; 38; 46; 51]
+filo nomi : [«Mela»; «Pera»; «Uva»]
+
+nodo maggiorati
+    intreccia ogni prezzo in prezzi
+        produci prezzo × 1,10
+    chiudi trama
+
+nodo cari
+    intreccia ogni prezzo in prezzi
+        quando prezzo > 30 : produci prezzo
+    chiudi trama
+
+mostra «Maggiorati: » · maggiorati
+mostra «Oltre 30:   » · cari
+mostra «Somma:      » · raccolte.somma(prezzi)
+mostra «Media:      » · calcolo.arrotonda(raccolte.media(prezzi); 2)
+mostra «Ordinati:   » · raccolte.ordina(prezzi; vero)
+mostra «Uniti:      » · testi.unisci(nomi; «, »)

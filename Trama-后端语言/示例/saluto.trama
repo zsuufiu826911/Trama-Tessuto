@@ -1,0 +1,8 @@
+# Il primo programma: una tela con due fili e un nodo.
+filo nome : «Marco»
+filo saluto : «Buongiorno»
+
+nodo messaggio
+    intreccia saluto · «, » · nome
+
+mostra messaggio

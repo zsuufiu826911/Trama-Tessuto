@@ -1,0 +1,13 @@
+# Gestione degli errori e diagnostica.
+usa archivi
+
+prova
+    contenuto = leggi(«file_che_non_esiste.txt»)
+    mostra contenuto
+riprendi problema
+    mostra «Impossibile leggere il file.»
+    mostra «Codice: » · problema.codice
+    mostra «Messaggio: » · problema.messaggio
+finalmente
+    mostra «Tentativo concluso.»
+chiudi prova

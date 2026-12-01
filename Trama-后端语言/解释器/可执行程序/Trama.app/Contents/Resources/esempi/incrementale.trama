@@ -1,0 +1,16 @@
+# Il motore ricalcola solo i nodi a valle di un cambiamento.
+usa tessitura
+
+filo prezzo : 25
+filo quantità : 8
+
+nodo totale
+    intreccia prezzo × quantità
+
+mostra «Totale: » · totale
+mostra «Calcoli finora: » · tessitura.calcoli()
+
+aggiorna quantità con 12
+mostra «Totale: » · totale
+mostra «Calcoli finora: » · tessitura.calcoli()
+mostra «Esecuzioni del nodo: » · tessitura.esecuzioni(«totale»)

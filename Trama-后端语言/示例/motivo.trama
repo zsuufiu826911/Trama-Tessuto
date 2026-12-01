@@ -1,0 +1,19 @@
+# Un motivo è una sottorete riutilizzabile con istanze isolate.
+motivo superficie
+    fili lunghezza : decimale ; larghezza : decimale → decimale
+
+    nodo area
+        intreccia lunghezza × larghezza
+
+    restituisci area
+chiudi motivo
+
+applica superficie con 12 ; 8
+    annoda prima
+
+applica superficie con 3 ; 4
+    annoda seconda
+
+mostra «Prima area:  » · prima
+mostra «Seconda area: » · seconda
+mostra «Somma: » · (prima + seconda)

@@ -1,0 +1,41 @@
+#!/bin/sh
+# Trama 开源版统一入口。
+#   Trama 命令   → C99 独立解释器（无需 Python）
+#   Tessuto 命令 → Tessuto 编译器（需要 Python 3.11+）
+DIR="$(cd "$(dirname "$0")" && pwd)"
+C="$DIR/Trama-后端语言/解释器/可执行程序/trama"
+FE="$DIR/Tessuto-前端语言/解释器/python版/运行.py"
+
+ha_python() {
+    command -v python3 >/dev/null 2>&1
+}
+
+case "${1:-}" in
+    compila|controlla|sviluppa|crea)
+        if ! ha_python; then
+            echo "Tessuto 编译器需要 Python 3.11 或更高版本。" >&2
+            echo "Trama 解释器本身不需要 Python：$C" >&2
+            exit 127
+        fi
+        exec python3 "$FE" "$@"
+        ;;
+    versione)
+        "$C" versione
+        if ha_python && [ -f "$FE" ]; then
+            python3 "$FE" versione
+        fi
+        ;;
+    aiuto)
+        "$C" aiuto
+        echo
+        echo "Tessuto 前端命令（需要 Python 3.11+）："
+        if ha_python && [ -f "$FE" ]; then
+            python3 "$FE" aiuto
+        else
+            echo "  （未找到 Python 3，Tessuto 命令不可用）"
+        fi
+        ;;
+    *)
+        exec "$C" "$@"
+        ;;
+esac
